@@ -1,20 +1,20 @@
 <h1 align="center">Flux Notes</h1>
 <p align="center">
   A native Jetpack Compose notebook for text, checklists and voice recordings.<br>
-  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.1 development build
+  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.1.1
 </p>
 <p align="center">
-  <a href="https://github.com/jackson177/FluxNotes/releases/download/Main/FluxNotes.apk"><strong>Previous APK · 1.4.1 (WebView)</strong></a> ·
-  <a href="https://github.com/jackson177/FluxNotes/releases/latest">Latest release</a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk"><strong>Download APK · 2.1.1</strong></a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases/latest">Changelog</a> ·
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
 <p align="center">
   <img src="docs/flux-notes.png" width="420" alt="Flux Notes 1.4.1 preview with a pinned weekend plan and illustrated covers for Ideas and Books">
 </p>
 
-## Try the Compose build
+## Install Flux Notes
 
-Open [GitHub Actions](https://github.com/jackson177/FluxNotes/actions/workflows/build.yml), choose a successful **main** run for the Compose migration or later, and download the **FluxNotes** artifact while signed in. Extract the ZIP to find the APK. The poster above shows version 1.4.1. The native version uses the original vector designs in Compose, without a browser interface.
+Download [FluxNotes.apk](https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk) directly on Android. The poster above shows version 1.4.1. The native version uses the original vector designs in Compose.
 
 **Before updating**, use **Menu → Export backup** and keep the ZIP private. The Compose build uses the same application ID, private preferences and M4A directory. Only an APK signed with the same key can update your installation in place. A preview signed with a temporary key is for a separate test device. Uninstalling clears local notes and recordings.
 
