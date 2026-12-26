@@ -20,10 +20,28 @@ class ExpressiveTest {
         ui.waitForIdle()
     }
 
+    @Test fun pressAloneDoesNotFillDestination() {
+        settle()
+        val books=ui.onNodeWithText("Books")
+        books.performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(150)
+        ui.onNodeWithTag("outline-1",useUnmergedTree=true).assertExists()
+        ui.onNodeWithTag("solid-0",useUnmergedTree=true).assertExists()
+        books.performTouchInput { up() }
+        settle()
+        ui.onNodeWithTag("solid-1",useUnmergedTree=true).assertExists()
+        check(!pillCovers(.52f,1,96f))
+        check(pillCovers(.8f,1,96f))
+    }
+
     @Test fun compactCreateAndReturn() {
         settle()
+        fun bounds()=ui.onNodeWithTag("create-note").fetchSemanticsNode().boundsInRoot
+        val full=bounds()
         ui.onNodeWithTag("grid-0").performTouchInput { swipeUp() }
         settle()
+        val square=bounds()
+        check(square.width==square.height && square.right==full.right && square.bottom==full.bottom)
         ui.onNodeWithContentDescription("New note").assertIsDisplayed().performClick()
         settle()
         ui.onNodeWithContentDescription("Back").performClick()
@@ -33,6 +51,7 @@ class ExpressiveTest {
         settle()
         ui.onNodeWithText("New note",useUnmergedTree=true).assertIsDisplayed()
         ui.onNodeWithContentDescription("Templates").assertIsDisplayed()
+        check(bounds()==full)
     }
 
     @Test fun switchTabsFilterAndCustomize() {

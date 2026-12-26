@@ -118,6 +118,39 @@ val tabs = listOf("Notes","Books","Search","Menu")
     }
 }
 
+// Keep Scaffold's FAB slot constant. Only the two surfaces inside it move.
+@Composable private fun CreateButton(compact:Boolean,menu:Boolean,create:()->Unit,templates:()->Unit) {
+    val fraction by animateFloatAsState(if(compact)0f else 1f,
+        spring(dampingRatio=1f,stiffness=620f,visibilityThreshold=.002f),label="Create width")
+    val angle by animateFloatAsState(if(menu)180f else 0f,bounce(),label="Template arrow")
+    val color=MaterialTheme.colorScheme.primary
+    val outer=(18f+6f*fraction).dp
+    val inner=(18f-12f*fraction).dp
+    val labelWidth=with(LocalDensity.current){ (92f*fontScale.coerceIn(1f,1.6f)).dp }
+    Box(Modifier.width(116.dp+labelWidth).height(56.dp),contentAlignment=Alignment.CenterEnd) {
+        if(fraction>0f) {
+            Surface(onClick=templates,enabled=!compact,shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp),
+                color=color,modifier=Modifier.size(56.dp).graphicsLayer { alpha=fraction }) {
+                Box(contentAlignment=Alignment.Center) {
+                    Icon(icons.ExpandMore,"Templates",Modifier.graphicsLayer { rotationZ=angle })
+                }
+            }
+        }
+        Surface(onClick=create,color=color,shape=RoundedCornerShape(outer,inner,inner,outer),
+            modifier=Modifier.offset(x=(-60).dp*fraction).width(56.dp+labelWidth*fraction)
+                .height(56.dp).testTag("create-note")) {
+            Box(contentAlignment=Alignment.CenterStart) {
+                Box(Modifier.size(56.dp),contentAlignment=Alignment.Center) {
+                    Icon(icons.Add,if(compact)"New note" else null)
+                }
+                if(fraction>0f) Text("New note",Modifier.offset(x=56.dp).wrapContentWidth(Alignment.Start,unbounded=true).width(labelWidth)
+                    .graphicsLayer { alpha=((fraction-.5f)*2f).coerceIn(0f,1f) },
+                    fontWeight=FontWeight.ExtraBold,fontSize=17.sp,maxLines=1,softWrap=false)
+            }
+        }
+    }
+}
+
 @Composable fun Home(app:Main,open:(String)->Unit) {
     val db=app.db
     val pager=rememberPagerState { tabs.size }
@@ -130,14 +163,22 @@ val tabs = listOf("Notes","Books","Search","Menu")
     var selected by remember { mutableStateOf(setOf<String>()) }
     val tab=pager.currentPage
     var compact by rememberSaveable(tab,filter,area,folder) { mutableStateOf(false) }
-    val scroll=remember(tab,filter,area,folder) {
+    val threshold=with(LocalDensity.current){6.dp.toPx()}
+    val scroll=remember(tab,filter,area,folder,threshold) {
         object:NestedScrollConnection {
+            var travel=0f
             override fun onPreScroll(available:Offset,source:NestedScrollSource):Offset {
-                if(source==NestedScrollSource.UserInput && available.y>0f) compact=false
+                if(source==NestedScrollSource.UserInput && available.y>0f) {
+                    travel=0f
+                    compact=false
+                }
                 return Offset.Zero
             }
             override fun onPostScroll(consumed:Offset,available:Offset,source:NestedScrollSource):Offset {
-                if(source==NestedScrollSource.UserInput && consumed.y<0f) compact=true
+                if(source==NestedScrollSource.UserInput && consumed.y<0f && !compact) {
+                    travel-=consumed.y
+                    if(travel>=threshold) compact=true
+                }
                 return Offset.Zero
             }
         }
@@ -164,31 +205,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
     },floatingActionButton={
         AnimatedVisibility(visible=tab==0 && area=="" && selected.isEmpty(),
             enter=fadeIn()+scaleIn(animationSpec=bounce(),initialScale=.84f),exit=fadeOut()+scaleOut(targetScale=.84f)) {
-            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                val inner by animateDpAsState(if(compact)18.dp else 6.dp,tween(190),label="Split corners")
-                val corner by animateDpAsState(if(compact)18.dp else 24.dp,tween(190),label="Create corners")
-                FloatingActionButton(onClick={create(Note(folder=folder))},
-                    shape=RoundedCornerShape(corner,inner,inner,corner)) {
-                    Row(verticalAlignment=Alignment.CenterVertically) {
-                        Box(Modifier.size(56.dp),contentAlignment=Alignment.Center) {
-                            Icon(icons.Add,if(compact)"New note" else null)
-                        }
-                        androidx.compose.animation.AnimatedVisibility(visible=!compact,
-                            enter=expandHorizontally(tween(190),expandFrom=Alignment.Start)+fadeIn(tween(125,45)),
-                            exit=shrinkHorizontally(tween(180),shrinkTowards=Alignment.Start)+fadeOut(tween(95))) {
-                            Text("New note",Modifier.padding(end=18.dp),fontWeight=FontWeight.ExtraBold,fontSize=17.sp,maxLines=1)
-                        }
-                    }
-                }
-                androidx.compose.animation.AnimatedVisibility(visible=!compact,
-                    enter=expandHorizontally(tween(190))+fadeIn(tween(140)),
-                    exit=shrinkHorizontally(tween(180))+fadeOut(tween(100))) {
-                FloatingActionButton(onClick={dialog="Create"},shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp)) {
-                    val angle by animateFloatAsState(if(dialog=="Create")180f else 0f,bounce(),label="Template arrow")
-                    Icon(icons.ExpandMore,"Templates",Modifier.graphicsLayer { rotationZ=angle })
-                }
-                }
-            }
+            CreateButton(compact,dialog=="Create",{create(Note(folder=folder))},{dialog="Create"})
         }
     }) { inset ->
         Column(Modifier.padding(inset)) {

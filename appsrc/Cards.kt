@@ -57,8 +57,14 @@ Color(0xff292b2d) to Color(0xffdddfe4),
 Color(0xff141820) to Color(0xffb3c9ed)
 )
 
-private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
-    java.text.SimpleDateFormat("MMM d",java.util.Locale.getDefault()).format(java.util.Date(time))
+private val dayFormat=java.time.format.DateTimeFormatter.ofPattern("MMM d")
+@Composable private fun Note.caption():String {
+    val locale=LocalConfiguration.current.locales[0]
+    return remember(folder,time,locale) {
+        folder.ifEmpty { "Notes" }+" · "+dayFormat.withLocale(locale)
+            .format(java.time.Instant.ofEpochMilli(time).atZone(java.time.ZoneId.systemDefault()))
+    }
+}
 
 @Composable private fun Hero(n:Note,width:Dp,visible:Float,angle:Float,options:()->Unit) {
     val accent=palette[n.color].second
@@ -196,11 +202,11 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                 val c=Color.White.copy(alpha=if(done).52f else .9f)
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Glyph(if(done)"yes" else "box",15.dp,c)
-                    Text(s,Modifier.padding(start=5.dp),fontSize=14.sp,lineHeight=21.sp,color=c,
+                    Text(s.take(180),Modifier.padding(start=5.dp),fontSize=14.sp,lineHeight=21.sp,color=c,
                         textDecoration=if(done)TextDecoration.LineThrough else null,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
             }
-        } else if(n.body.isNotBlank()) Text(n.body,color=Color(0xffe2e3e9),fontSize=14.sp,lineHeight=20.sp,
+        } else if(n.body.isNotBlank()) Text(remember(n.body){n.body.take(512)},color=Color(0xffe2e3e9),fontSize=14.sp,lineHeight=20.sp,
             maxLines=3,overflow=TextOverflow.Ellipsis)
         Spacer(Modifier.weight(1f,fill=true))
         Text(n.caption(),color=tone,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold)
@@ -232,8 +238,10 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
         }
         when(db.sort){1->filtered.sortedBy { it.title.lowercase() };2->filtered.sortedBy { it.time };else->filtered.sortedByDescending { it.time }}
     }
-    val pins=if(page==0 && area=="" && folder=="" && filter==0 && selected.isEmpty())list.filter { it.pin } else emptyList()
-    val rest=if(pins.isEmpty())list else list.filterNot { it.pin }
+    val showPins=page==0 && area=="" && folder=="" && filter==0 && selected.isEmpty()
+    val (pins,rest)=remember(list,showPins) {
+        if(showPins) list.partition { it.pin } else emptyList<Note>() to list
+    }
     val grid=rememberLazyGridState()
     val columns=if(db.list)1 else if(LocalConfiguration.current.screenWidthDp>=680)3 else 2
     // Re-entering from the editor restores the saved grid position.
@@ -245,7 +253,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
     LazyVerticalGrid(GridCells.Fixed(columns),state=grid,modifier=Modifier.testTag("grid-$page"),
         contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=104.dp),
         horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(if(db.list)3.dp else 7.dp)) {
-        item(key="search",span={GridItemSpan(maxLineSpan)}) {
+        item(key="search",contentType="search",span={GridItemSpan(maxLineSpan)}) {
             Column(verticalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.padding(bottom=6.dp)) {
                 Row(Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(Color(0xff36383b))
                     .then(if(page==0) Modifier.clickable { choose(-1) } else Modifier).padding(6.dp),
@@ -272,10 +280,10 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                 }
             }
         }
-        if(pins.isNotEmpty()) item(key="shelf",span={GridItemSpan(maxLineSpan)}) {
+        if(pins.isNotEmpty()) item(key="shelf",contentType="shelf",span={GridItemSpan(maxLineSpan)}) {
             Column(Modifier.animateItem()){Deck(pins,options,hold,click)}
         }
-        item(key="heading",span={GridItemSpan(maxLineSpan)}) {
+        item(key="heading",contentType="heading",span={GridItemSpan(maxLineSpan)}) {
             Row(Modifier.fillMaxWidth().animateItem().heightIn(min=36.dp),verticalAlignment=Alignment.CenterVertically) {
                 val label=when {
                     list.isEmpty()->"No matching notes"
@@ -290,11 +298,11 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                 }
             }
         }
-        itemsIndexed(rest,key={_,note->"note-"+note.id}) { i,n ->
+        itemsIndexed(rest,contentType={_,n->n.list},key={_,note->"note-"+note.id}) { i,n ->
             val first=if(i==0)25.dp else 7.dp
             val end=if(i==rest.lastIndex)25.dp else 7.dp
             val form=if(db.list)RoundedCornerShape(first,first,end,end) else RoundedCornerShape(24.dp)
-            Box(Modifier.animateItem(placementSpec=bounce())) {
+            Box(Modifier.animateItem(fadeInSpec=null,placementSpec=bounce(),fadeOutSpec=null)) {
                 NoteCard(n,n.id in selected,form,db.list,{hold(n)},{app.putNote(n.copy(star=!n.star,demo=false))},{click(n)})
             }
         }

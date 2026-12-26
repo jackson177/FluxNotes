@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -90,28 +91,41 @@ fun segment(i:Int,last:Int)=RoundedCornerShape(if(i==0)30.dp else 8.dp,if(i==las
         }
     }
 }
+private fun pillWidth(position:Float)=(64f+16f*abs(sin(position*PI)).toFloat()).dp
+internal fun pillCovers(position:Float,index:Int,slotDp:Float):Boolean =
+    abs(position-index)*slotDp < minOf(slotDp/2,pillWidth(position).value/2)
+
 @Composable fun Navigation(pager:PagerState,go:(Int)->Unit) {
     val names=listOf("note","folder","search","menu")
     val accent=MaterialTheme.colorScheme.primary
-    val position=pager.currentPage+pager.currentPageOffsetFraction
     Box(Modifier.fillMaxWidth().background(dock).navigationBarsPadding().padding(4.dp,9.dp,4.dp,12.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val slot=maxWidth/tabs.size
-            val stretch=abs(sin(position*PI)).toFloat()
-            val width=64.dp+16.dp*stretch
-            Box(Modifier.offset(x=slot*(position+.5f)-width/2).size(width,33.dp)
-                .clip(CircleShape).background(accent.copy(alpha=.17f)))
+        // Draw from the live pager offset without measuring the bar on every frame.
+        Canvas(Modifier.fillMaxWidth().height(33.dp)) {
+            val position=pager.currentPage+pager.currentPageOffsetFraction
+            val centerX=size.width*(position+.5f)/tabs.size
+            val x=if(layoutDirection==LayoutDirection.Rtl) size.width-centerX else centerX
+            val width=pillWidth(position).toPx()
+            drawRoundRect(accent.copy(alpha=.17f),Offset(x-width/2,0f),
+                Size(width,size.height),CornerRadius(size.height/2))
         }
-        Row {
+        Row(Modifier.fillMaxWidth()) {
             tabs.forEachIndexed { i,label->
-                val active=i==pager.currentPage
+                var slot by remember { mutableFloatStateOf(0f) }
+                val density=LocalDensity.current
+                val active by remember(pager,density,i) {
+                    derivedStateOf {
+                        val position=pager.currentPage+pager.currentPageOffsetFraction
+                        if(slot==0f) i==pager.settledPage
+                        else pillCovers(position,i,slot)
+                    }
+                }
                 val interaction=remember { MutableInteractionSource() }
                 val pressed by interaction.collectIsPressedAsState()
-                val scale by animateFloatAsState(when {pressed->.76f;active->1.08f;else->1f},bounce(),label="Tab icon")
-                Column(Modifier.weight(1f).clip(rounded).selectable(active,interaction,null,role=Role.Tab){go(i)},
+                val scale by animateFloatAsState(when {pressed->.92f;active->1.08f;else->1f},bounce(),label="Tab icon")
+                Column(Modifier.weight(1f).onSizeChanged { slot=it.width/density.density }.clip(rounded).selectable(i==pager.settledPage,interaction,null,role=Role.Tab){go(i)},
                     horizontalAlignment=Alignment.CenterHorizontally) {
-                    Box(Modifier.height(33.dp).graphicsLayer { scaleX=scale;scaleY=scale },contentAlignment=Alignment.Center) {
-                        Glyph(if(active||pressed)"filled$i" else names[i],23.dp,if(active||pressed)accent else muted)
+                    Box(Modifier.testTag(if(active)"solid-$i" else "outline-$i").height(33.dp).graphicsLayer { scaleX=scale;scaleY=scale },contentAlignment=Alignment.Center) {
+                        Glyph(if(active)"filled$i" else names[i],23.dp,if(active)accent else muted)
                     }
                     Text(label,Modifier.padding(top=3.dp),color=if(active)Color.White else muted,fontSize=13.sp,
                         fontWeight=FontWeight.Bold,lineHeight=16.sp)
