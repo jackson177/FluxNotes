@@ -45,5 +45,5 @@ dependencies {
 }
 
 tasks.withType(Test).configureEach {
-    testLogging { events 'passed', 'failed', 'skipped'; showStandardStreams true; exceptionFormat 'full' }
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
 }
