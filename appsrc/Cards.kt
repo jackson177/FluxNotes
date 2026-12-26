@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
@@ -28,6 +30,10 @@ import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
 import kotlin.math.*
 
+import androidx.compose.foundation.gestures.*
+import androidx.compose.ui.text.style.TextDecoration
+import kotlinx.coroutines.Job
+import androidx.compose.ui.semantics.*
 val designs="Petals Bloom Pulse Arch Twirl Sunny Hearts Ripple Links Clover Switch Spark Orbit Breeze Mosaic Groove Burst Loop".split(" ")
 val papers="Plain Grid Dots Ruled Diagonal Glow Gingham Isometric".split(" ")
 val palette=listOf(
@@ -51,179 +57,241 @@ Color(0xff292b2d) to Color(0xffdddfe4),
 Color(0xff141820) to Color(0xffb3c9ed)
 )
 
-@Composable fun Artwork(index:Int,color:Int,modifier:Modifier) {
-    val accent=palette[color].second
-    Canvas(modifier) {
-        val r=size.minDimension*.44f
-        val c=center
-        val stroke=Stroke(r*.14f,cap=StrokeCap.Round)
-        fun point(i:Int,count:Int,rad:Float):Offset {
-            val a=(i*2*PI/count-PI/2).toFloat()
-            return c+Offset(cos(a)*rad,sin(a)*rad)
-        }
-        fun star(count:Int,depth:Float) {
-            val path=Path()
-            repeat(count*2) {
-                val p=point(it,count*2,if(it%2==0)r else r*depth)
-                if(it==0) path.moveTo(p.x,p.y) else path.lineTo(p.x,p.y)
-            }
-            path.close()
-            drawPath(path,accent)
-        }
-        when(index) {
-            0,1,9,15 -> {
-                val count=listOf(6,9,4,12)[listOf(0,1,9,15).indexOf(index)]
-                repeat(count) { drawCircle(accent,r*(if(count==4).48f else .34f),point(it,count,.56f*r)) }
-                drawCircle(palette[color].first,r*.26f)
-            }
-            2,11,16 -> star(if(index==2)8 else if(index==11)4 else 15,if(index==16).69f else .36f)
-            3,7,17 -> repeat(4) {
-                val d=r*(1-it*.23f)
-                rotate(if(index==17)it*32f else 0f) {
-                    drawArc(accent,if(index==3)180f else 25f,if(index==3)180f else 300f,false,
-                        c-Offset(d,d),Size(d*2,d*2),style=stroke)
+private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
+    java.text.SimpleDateFormat("MMM d",java.util.Locale.getDefault()).format(java.util.Date(time))
+
+@Composable private fun Hero(n:Note,width:Dp,visible:Float,angle:Float,options:()->Unit) {
+    val accent=palette[n.color].second
+    Box(Modifier.width(width).fillMaxHeight()) {
+        Artwork(n.cover,n.color,Modifier.fillMaxSize(),Format.Hero,angle)
+        if(visible>0f) Column(Modifier.fillMaxSize().graphicsLayer { alpha=visible }.padding(15.dp),
+            verticalArrangement=Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                Row(Modifier.clip(CircleShape).background(pillDark).height(35.dp).padding(horizontal=13.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                    Glyph("pin",16.dp,Color.White)
+                    Text("Pinned",fontSize=13.sp,fontWeight=FontWeight.Bold)
                 }
+                RoundTool("more","Note actions",pillDark,size=35.dp,action=options)
             }
-            6 -> {
-                val p=Path()
-                p.moveTo(c.x,c.y+r*.87f)
-                for(k in listOf(-1,1)) {
-                    p.moveTo(c.x,c.y+r*.87f)
-                    p.cubicTo(c.x+k*r*2,c.y-r*.5f,c.x+k*r*.6f,c.y-r*1.35f,c.x,c.y-r*.45f)
-                    p.close()
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(n.title.ifBlank { "Untitled" },maxLines=1,overflow=TextOverflow.Ellipsis,
+                        fontSize=25.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp,letterSpacing=(-.8).sp)
+                    Text(n.caption(),color=accent,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold)
                 }
-                drawPath(p,accent)
-            }
-            8,10,12 -> repeat(if(index==12)3 else 2) {
-                rotate(if(index==12)60f*it else -30f) {
-                    val x=if(index==12)0f else (it-.5f)*r*.85f
-                    drawOval(accent,c+Offset(x-r*.4f,-r*.78f),Size(.8f*r,1.56f*r),
-                        style=if(index==10)Fill else stroke)
+                Box(Modifier.size(42.dp).clip(CircleShape).background(accent),contentAlignment=Alignment.Center) {
+                    Glyph("arrow",24.dp,primaryInk)
                 }
-            }
-            14 -> repeat(9) {
-                val p=c+Offset((it%3-1)*r*.61f,(it/3-1)*r*.61f)
-                drawRoundRect(accent.copy(alpha=if(it%2==0)1f else .45f),p-Offset(.27f*r,.27f*r),
-                    Size(.54f*r,.54f*r),CornerRadius(.17f*r))
-            }
-            else -> {
-                val count=if(index==5)12 else if(index==13)3 else 7
-                repeat(count) { rotate(if(index==13)0f else it*360f/count) {
-                    val y=(it-1)*r*.5f
-                    if(index==13) drawLine(accent,c+Offset(-r,y),c+Offset(r,y),stroke.width,StrokeCap.Round)
-                    else drawLine(accent,c+Offset(0f,-.4f*r),c+Offset(if(index==4).48f*r else 0f,-r),stroke.width,StrokeCap.Round)
-                } }
             }
         }
     }
 }
 
-fun Modifier.paper(n:Note)=drawBehind {
-    val tint=palette[n.color].second.copy(alpha=.10f)
-    val step=22.dp.toPx()
-    if(n.paper==5) drawCircle(tint,size.width*.65f,Offset.Zero)
-    if(n.paper==0 || n.paper==5) return@drawBehind
-    var y=0f
-    while(y<size.height) {
-        if(n.paper in listOf(1,3,6)) drawLine(tint,Offset(0f,y),Offset(size.width,y),if(n.paper==6) step/2 else 1f)
-        if(n.paper==2) {
-            var x=0f
-            while(x<size.width){drawCircle(tint,1.dp.toPx(),Offset(x,y));x+=step}
+@Composable private fun Deck(pins:List<Note>,options:(Note)->Unit,hold:(Note)->Unit,open:(Note)->Unit) {
+    val last=pins.lastIndex
+    val scope=rememberCoroutineScope()
+    var settled by rememberSaveable { mutableIntStateOf(0) }
+    var x by remember(last) { mutableFloatStateOf(settled.coerceIn(0,last).toFloat()) }
+    var motion by remember { mutableStateOf<Job?>(null) }
+    DisposableEffect(last){onDispose { motion?.cancel() }}
+    fun slide(index:Int,speed:Float=0f) {
+        motion?.cancel()
+        settled=index.coerceIn(0,last)
+        motion=scope.launch {
+            animate(x,settled.toFloat(),initialVelocity=speed.coerceIn(-4f,4f),
+                animationSpec=spring(dampingRatio=.82f,stiffness=300f)) { v,_->x=v.coerceIn(0f,last.toFloat()) }
         }
-        y+=step
     }
-    var x= -size.height
-    while(x<size.width+size.height) {
-        if(n.paper in listOf(1,6)) drawLine(tint,Offset(x,0f),Offset(x,size.height),if(n.paper==6) step/2 else 1f)
-        if(n.paper==4 || n.paper==7) drawLine(tint,Offset(x,0f),Offset(x-size.height,size.height))
-        if(n.paper==7) drawLine(tint,Offset(x,0f),Offset(x+size.height,size.height))
-        x+=step
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val railWidth=maxWidth
+        val height=if(maxWidth>=640.dp)215.dp else 183.dp
+        val peek=minOf(62.dp,maxWidth*.165f)
+        val gap=9.dp
+        val step=peek+gap
+        val wide=if(last>0)maxWidth-step else maxWidth
+        val stride=with(LocalDensity.current){wide.toPx()}.coerceAtLeast(1f)
+        val drag=rememberDraggableState { delta->x=(x-delta/stride).coerceIn(0f,last.toFloat()) }
+        val active=floor(x).toInt().coerceIn(0,last)
+        val f=x-active
+        Box(Modifier.fillMaxWidth().height(height).clipToBounds()
+            .draggable(drag,Orientation.Horizontal,enabled=last>0,onDragStarted={motion?.cancel()},
+                onDragStopped={v->
+                    val speed= -v/stride
+                    val dest=when{
+                        speed> .55f -> floor(x+.03f).toInt()+1
+                        speed< -.55f -> ceil(x-.03f).toInt()-1
+                        else -> x.roundToInt()
+                    }
+                    slide(dest,speed)
+                })) {
+            for(j in max(0,active-1)..min(last,active+2)) {
+                var left=0.dp
+                var width=wide
+                when {
+                    last==0->Unit
+                    active==last->if(j==last) left=step else width=peek
+                    j<active->continue
+                    active==last-1->{
+                        val cut=(wide-peek)*f
+                        if(j==active)width=wide-cut else { left=wide+gap-cut;width=peek+cut }
+                    }
+                    j==active->width=wide*(1-f)
+                    j==active+1->{left=(wide+gap)*(1-f);width=peek+(wide-peek)*f}
+                    else->{left=railWidth+gap-step*f;width=peek}
+                }
+                if(width<1.dp || left>=railWidth)continue
+                val p=if(last==0)1f else ((width-peek)/(wide-peek)).coerceIn(0f,1f)
+                val n=pins[j]
+                key(n.id) {
+                    Box(Modifier.absoluteOffset(x=left).width(width).fillMaxHeight()
+                        .clip(RoundedCornerShape(28.dp+18.dp*(1-p))).background(palette[n.color].first)
+                        .pressable(if(p<.5f)"Preview "+n.title else "",hold={hold(n)}) {
+                            if(p<.5f)slide(j) else open(n)
+                        }) {
+                        Box(Modifier.fillMaxSize().wrapContentWidth(Alignment.Start,unbounded=true)
+                            .absoluteOffset(x=(width-wide)*.76f)) {
+                            Hero(n,wide,((p-.47f)*2.3f).coerceIn(0f,1f),(j-x)*30f){options(n)}
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if(last>0) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.Center) {
+        pins.indices.forEach { i->
+            val on=x.roundToInt()==i
+            val length by animateDpAsState(if(on)20.dp else 6.dp,bounce(),label="Page dot")
+            val tint by animateColorAsState(if(on)MaterialTheme.colorScheme.primary else Color(0xff55575a),label="Page")
+            Box(Modifier.height(23.dp).clickable {slide(i)}.padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
+                Box(Modifier.size(length,6.dp).clip(CircleShape).background(tint).semantics {contentDescription="Pinned note ${i+1}"})
+            }
+        }
     }
 }
 
-@Composable fun NoteCard(n:Note,hero:Boolean,on:Boolean,hold:()->Unit,click:()->Unit) {
+@Composable private fun NoteCard(n:Note,on:Boolean,shape:Shape,compact:Boolean,hold:()->Unit,star:()->Unit,click:()->Unit) {
     val (bg,tone)=palette[n.color]
-    val tint by animateColorAsState(if(on) tone.copy(alpha=.45f) else bg,label="Selection")
-    Column(Modifier.fillMaxWidth().clip(rounded).background(tint).paper(n)
-        .combinedClickable(onClick=click,onLongClick=hold).padding(14.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            if(on) Icon(icons.CheckCircle,"Selected")
-            if(hero) Icon(icons.PushPin,"Pinned",tint=tone)
-            if(n.clips.isNotEmpty())Icon(icons.Mic,"Audio",tint=tone)
-            if(n.star)Icon(icons.Star,"Starred",tint=tone)
-            Spacer(Modifier.weight(1f))
-            if(hero||n.cover>=0) Artwork(if(n.cover<0)n.color else n.cover,n.color,Modifier.size(if(hero)80.dp else 60.dp))
+    val zoom by animateFloatAsState(if(on).96f else 1f,bounce(),label="Select")
+    val form=if(on) RoundedCornerShape(40.dp) else shape
+    Column(Modifier.fillMaxWidth().graphicsLayer { scaleX=zoom;scaleY=zoom }
+        .clip(form).background(bg).paper(n).then(if(on)Modifier.border(3.dp,tone,form) else Modifier)
+        .pressable("",hold=hold,action=click).heightIn(min=if(compact)0.dp else 204.dp).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().height(if(n.cover>=0)70.dp else 32.dp)) {
+            if(n.cover>=0) Artwork(n.cover,n.color,Modifier.align(Alignment.Center).size(70.dp))
+            if(n.cover<0 || on) Box(Modifier.size(32.dp).clip(if(n.list)RoundedCornerShape(10.dp) else CircleShape)
+                .background(Color(0x18ffffff)),contentAlignment=Alignment.Center){
+                Glyph(when {on->"check";n.clips.isNotEmpty()->"mic";n.list->"list";else->"note"},19.dp,tone)
+            }
+            Row(Modifier.align(Alignment.TopEnd),verticalAlignment=Alignment.CenterVertically) {
+                if(n.pin)Glyph("pin",16.dp,tone)
+                RoundTool("star",if(n.star)"Unstar" else "Star",Color.Transparent,tone,32.dp,n.star,star)
+            }
         }
-        Text(n.title.ifBlank { if(n.list)"Checklist" else "Untitled" },fontWeight=FontWeight.Bold,
-            fontSize=if(hero)24.sp else 18.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-        if(!hero && n.body.isNotBlank()) Text(if(n.list)n.body.lineSequence().take(4).mapIndexed { i,s ->
-            (if(n.done.getOrNull(i)==true)"☑ " else "☐ ")+s }.joinToString("\n") else n.body,
-            maxLines=4,overflow=TextOverflow.Ellipsis)
-        val date=remember(n.time){java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(n.time))}
-        Text(listOf(n.folder,date).filter { it!="" }.joinToString(" · "),color=tone,fontSize=12.sp,maxLines=1)
+        Text(n.title.ifBlank { "Untitled" },fontWeight=FontWeight.ExtraBold,fontSize=19.sp,
+            lineHeight=22.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+        if(n.list) Column {
+            n.body.lineSequence().take(3).forEachIndexed { i,s->
+                val done=n.done.getOrNull(i)==true
+                val c=Color.White.copy(alpha=if(done).52f else .9f)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Glyph(if(done)"yes" else "box",15.dp,c)
+                    Text(s,Modifier.padding(start=5.dp),fontSize=14.sp,lineHeight=21.sp,color=c,
+                        textDecoration=if(done)TextDecoration.LineThrough else null,maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+            }
+        } else if(n.body.isNotBlank()) Text(n.body,color=Color(0xffe2e3e9),fontSize=14.sp,lineHeight=20.sp,
+            maxLines=3,overflow=TextOverflow.Ellipsis)
+        Spacer(Modifier.weight(1f,fill=true))
+        Text(n.caption(),color=tone,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold)
     }
 }
-
 @Composable fun NotesPage(app:Main,page:Int,folder:String,area:String,query:String,search:(String)->Unit,
-    filter:Int,choose:(Int)->Unit,selected:Set<String>,hold:(Note)->Unit,click:(Note)->Unit) {
+    searchActive:Boolean,sort:()->Unit,options:(Note)->Unit,filter:Int,choose:(Int)->Unit,selected:Set<String>,hold:(Note)->Unit,click:(Note)->Unit) {
     val db=app.db
-    val list=remember(db.notes,db.sort,query,folder,area,filter,page) {
+    var quick by rememberSaveable { mutableIntStateOf(0) }
+    var tagFilter by rememberSaveable { mutableStateOf("") }
+    val list=remember(db.notes,db.sort,query,folder,area,filter,page,quick,tagFilter) {
+        val words=query.trim().split(Regex("\\s+"))
         val filtered=db.notes.filter { n ->
             n.state==area && (folder.isEmpty()||n.folder==folder) &&
-                (page!=2||query.isBlank()||listOf(n.title,n.body,n.folder).plus(n.labels).any { it.contains(query,true) }) &&
+                (page!=2 || ((tagFilter=="" || tagFilter in n.labels) &&
+                    words.all { word-> (listOf(n.title,n.body,n.folder)+n.labels).any { it.contains(word,true) } } &&
+                    when(quick) {
+                        1->n.pin
+                        2->n.clips.isNotEmpty()
+                        3->n.list && n.body.split('\n').withIndex().any { (i,text)->text.isNotBlank() && n.done.getOrNull(i)!=true }
+                        else->true
+                    })) &&
                 when(filter){
                     1->!n.list
                     2->n.list
                     3->n.star
-                    4->n.pin
-                    5->n.clips.isNotEmpty()
-                    6->n.list && n.body.split('\n').indices.any { n.done.getOrNull(it)!=true }
                     else->true
                 }
         }
         when(db.sort){1->filtered.sortedBy { it.title.lowercase() };2->filtered.sortedBy { it.time };else->filtered.sortedByDescending { it.time }}
     }
-    val pins=list.filter { page==0 && area=="" && it.pin }
+    val pins=if(page==0 && area=="" && folder=="" && filter==0 && selected.isEmpty())list.filter { it.pin } else emptyList()
+    val rest=if(pins.isEmpty())list else list.filterNot { it.pin }
     val grid=rememberLazyGridState()
-    LaunchedEffect(filter,folder,area,query){grid.scrollToItem(0)}
-    LazyVerticalGrid(if(db.list) GridCells.Fixed(1) else GridCells.Adaptive(148.dp),state=grid,
-        contentPadding=PaddingValues(start=14.dp,end=14.dp,bottom=96.dp),
-        horizontalArrangement=Arrangement.spacedBy(9.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        item(span={GridItemSpan(maxLineSpan)}) {
-            Column {
-                if(page==2) OutlinedTextField(query,search,Modifier.fillMaxWidth(),placeholder={Text("Search notes and tags")},
-                    leadingIcon={Icon(icons.Search,null)},singleLine=true,shape=CircleShape)
-                else Surface(onClick={choose(-1)},shape=CircleShape,color=Color(0xff36383b)) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Icon(icons.Search,null);Text("Search notes")
-                    }
+    val columns=if(db.list)1 else if(LocalConfiguration.current.screenWidthDp>=680)3 else 2
+    LaunchedEffect(filter,quick,folder,area,query,tagFilter){if(grid.firstVisibleItemIndex>0)grid.animateScrollToItem(0)}
+    LazyVerticalGrid(GridCells.Fixed(columns),state=grid,
+        contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=104.dp),
+        horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(if(db.list)3.dp else 7.dp)) {
+        item(key="search",span={GridItemSpan(maxLineSpan)}) {
+            Column(verticalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.padding(bottom=6.dp)) {
+                Row(Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(Color(0xff36383b))
+                    .then(if(page==0) Modifier.clickable { choose(-1) } else Modifier).padding(6.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.size(52.dp,44.dp).clip(segment(0,1)).background(MaterialTheme.colorScheme.primary),
+                        contentAlignment=Alignment.Center){Glyph("search",24.dp,primaryInk)}
+                    Spacer(Modifier.width(12.dp))
+                    if(page==2) {
+                        val request=remember { androidx.compose.ui.focus.FocusRequester() }
+                        LaunchedEffect(searchActive){if(searchActive) request.requestFocus()}
+                        androidx.compose.foundation.text.BasicTextField(query,search,Modifier.weight(1f).focusRequester(request),
+                            singleLine=true,cursorBrush=SolidColor(Color.White),textStyle=LocalTextStyle.current.copy(color=Color.White,fontSize=16.sp),
+                            decorationBox={inner-> Box {if(query=="")Text("Search notes",color=muted);inner()} })
+                    } else Text("Search notes",Modifier.weight(1f),fontSize=16.sp,color=muted,fontWeight=FontWeight.Bold)
+                    if(page==2 && query.isNotEmpty())RoundTool("x","Clear",Color.Transparent){search("")}
+                    RoundTool("filter","Sort by",Color.Transparent,muted,action=sort)
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    listOf("All","Notes","Lists","Starred","Pinned","Audio","Unfinished").forEachIndexed { i,label->
-                        FilterChip(filter==i,{choose(i)},{Text(label)},shape=CircleShape)
+                FilterGroup(filter,choose)
+                if(page==2) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                    listOf("Pinned","Voice","Unfinished").forEachIndexed { i,label->
+                        FilterChip(quick==i+1,{quick=if(quick==i+1)0 else i+1},{Text(label)},shape=CircleShape)
                     }
-                }
-                if(page==2) Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    db.notes.flatMap { it.labels }.distinct().forEach { tag-> TextButton({search(tag)}){Text("#"+tag)} }
+                    db.notes.flatMap { it.labels }.distinct().forEach { tag-> FilterChip(tagFilter==tag,{tagFilter=if(tagFilter==tag)"" else tag},{Text("#"+tag)},shape=CircleShape) }
                 }
             }
         }
-        if(pins.isNotEmpty()) item(span={GridItemSpan(maxLineSpan)}) {
-            val rail=rememberPagerState { pins.size }
-            Column {
-                HorizontalPager(state=rail,pageSpacing=10.dp,contentPadding=PaddingValues(end=if(pins.size>1)42.dp else 0.dp)) { i ->
-                    val n=pins[i]
-                    NoteCard(n,true,n.id in selected,{hold(n)},{click(n)})
+        if(pins.isNotEmpty()) item(key="shelf",span={GridItemSpan(maxLineSpan)}) {
+            Column(Modifier.animateItem()){Deck(pins,options,hold,click)}
+        }
+        item(key="heading",span={GridItemSpan(maxLineSpan)}) {
+            Row(Modifier.fillMaxWidth().animateItem().heightIn(min=36.dp),verticalAlignment=Alignment.CenterVertically) {
+                val label=when {
+                    list.isEmpty()->"No matching notes"
+                    page==2->"Results"
+                    pins.isNotEmpty()->"Recent notes"
+                    else->listOf("All notes","Text notes","Checklists","Starred","Pinned","Voice","Unfinished")[filter]
                 }
-                if(pins.size>1) Text("${rail.currentPage+1} / ${pins.size}",Modifier.align(Alignment.CenterHorizontally),fontSize=12.sp)
+                Text(label,Modifier.weight(1f),fontWeight=FontWeight.ExtraBold,fontSize=20.sp,letterSpacing=(-.4).sp)
+                Row(Modifier.clip(CircleShape).clickable(onClick=sort).padding(6.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Glyph("sort",20.dp,muted)
+                    Text(listOf("Edited","Title","Oldest")[db.sort],Modifier.padding(start=5.dp),color=muted,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                }
             }
         }
-        item(span={GridItemSpan(maxLineSpan)}) {
-            Text(if(list.isEmpty()) "No matching notes" else if(pins.isEmpty()) "${list.size} notes" else "Other notes",
-                fontWeight=FontWeight.Bold,fontSize=19.sp)
-        }
-        items(list.filterNot { page==0 && area=="" && it.pin },key={it.id}) { n ->
-            Box(Modifier.animateItem()) { NoteCard(n,false,n.id in selected,{hold(n)},{click(n)}) }
+        itemsIndexed(rest,key={_,note->"note-"+note.id}) { i,n ->
+            val first=if(i==0)25.dp else 7.dp
+            val end=if(i==rest.lastIndex)25.dp else 7.dp
+            val form=if(db.list)RoundedCornerShape(first,first,end,end) else RoundedCornerShape(24.dp)
+            Box(Modifier.animateItem(placementSpec=bounce())) {
+                NoteCard(n,n.id in selected,form,db.list,{hold(n)},{app.putNote(n.copy(star=!n.star,demo=false))},{click(n)})
+            }
         }
     }
 }

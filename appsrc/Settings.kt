@@ -29,11 +29,12 @@ import kotlin.math.*
 
 @Composable fun Avatar(app:Main,click:()->Unit) {
     val photo=remember(app.portrait) { runCatching {
+        require(app.portrait.isNotEmpty())
         val bytes=android.util.Base64.decode(app.portrait,0)
         android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?.asImageBitmap()
     }.getOrNull() }
-    Surface(onClick=click,shape=CircleShape,color=MaterialTheme.colorScheme.primary,modifier=Modifier.size(42.dp)) {
-        if(photo!=null) Image(photo,"Profile") else Box(contentAlignment=Alignment.Center){Text("F",color=ink)}
+    Surface(onClick=click,shape=CircleShape,color=Color(0xff43464b),modifier=Modifier.size(43.dp).border(2.dp,muted,CircleShape)) {
+        if(photo!=null) Image(photo,"Profile") else Box(contentAlignment=Alignment.Center){Text("F",color=Color.White,fontWeight=FontWeight.Bold,fontSize=20.sp)}
     }
 }
 @Composable fun Profile(app:Main,close:()->Unit) {
@@ -53,6 +54,7 @@ import kotlin.math.*
         }
     }
 }
+private fun noteCount(n:Int)=if(n==1) "1 note" else "$n notes"
 @Composable fun Books(app:Main,open:(String)->Unit) {
     val db=app.db
     var target by remember { mutableStateOf("") }
@@ -62,7 +64,7 @@ import kotlin.math.*
         Button({target="";dialog="Name"}) {Text("New notebook")}
         db.books.forEach { name ->
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)){Setting(name,"${db.notes.count { it.folder==name && it.state=="" }} notes"){open(name)}}
+                Box(Modifier.weight(1f)){Setting(name,noteCount(db.notes.count { it.folder==name && it.state=="" })){open(name)}}
                 Action(icons.MoreVert,"Manage $name"){target=name;dialog="Manage"}
             }
         }
@@ -82,7 +84,7 @@ import kotlin.math.*
     var dialog by remember { mutableStateOf("") }
     val close={dialog=""}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        for(area in listOf("Archive","Trash")) Setting(area,"${db.notes.count { it.state==area }} notes"){open(area)}
+        for(area in listOf("Archive","Trash")) Setting(area,noteCount(db.notes.count { it.state==area })){open(area)}
         Text("Appearance",Modifier.padding(8.dp))
         Setting("Profile & header",click=profile)
         Setting("Palette",themes[db.theme]){dialog="Theme"}
@@ -93,7 +95,7 @@ import kotlin.math.*
         Setting("Import backup","Keep existing notes and add missing ones"){app.file(false)}
         Setting("Export backup","Unencrypted ZIP including voice notes, history and trash"){app.backup()}
         if(db.notes.any { it.demo }) Setting("Remove examples"){dialog="Remove"}
-        Text("Flux Notes 2.0 · Stored locally",Modifier.padding(12.dp))
+        Text("Flux Notes 2.1 · Stored locally",Modifier.padding(12.dp))
     }
     when(dialog){
         "Theme"->Choices("Palette",themes,close){app.change(db.copy(theme=it))}

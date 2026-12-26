@@ -82,28 +82,48 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
         close()
     }
     BackHandler { if(focus)focus=false else exit() }
-    Column(Modifier.fillMaxSize().background(bg).paper(n).imePadding()) {
+    Column(Modifier.fillMaxSize().background(bg).paper(n).safeDrawingPadding().imePadding()) {
         if(focus) TextButton({focus=false},Modifier.align(Alignment.End)){Text("Done")}
-        else CompositionLocalProvider(LocalContentColor provides accent) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Action(Icons.AutoMirrored.Rounded.ArrowBack,"Back"){exit()}
-                Spacer(Modifier.weight(1f))
-                IconButton({save(n.copy(pin=!n.pin))}){Icon(icons.PushPin,if(n.pin)"Unpin" else "Pin",tint=if(n.pin)accent else Color.Gray)}
-                Action(if(n.star)icons.Star else icons.StarBorder,"Favorite"){save(n.copy(star=!n.star))}
-                Action(icons.AutoAwesome,"Writing tools"){dialog="Tools"}
-                Action(icons.MoreVert,"Options"){dialog="More"}
-            }
+        else Row(Modifier.fillMaxWidth().padding(14.dp,8.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),
+            verticalAlignment=Alignment.CenterVertically) {
+            RoundTool("back","Back"){exit()}
+            Spacer(Modifier.weight(1f))
+            RoundTool("pin",if(n.pin)"Unpin" else "Pin",if(n.pin)accent else soft,
+                if(n.pin)primaryInk else Color.White,filled=n.pin){save(n.copy(pin=!n.pin))}
+            RoundTool("star","Favorite",if(n.star)accent else soft,
+                if(n.star)primaryInk else Color.White,filled=n.star){save(n.copy(star=!n.star))}
+            RoundTool("more","Options"){dialog="More"}
+            RoundTool("check","Done",accent,primaryInk){exit()}
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=18.dp)) {
-            if(!focus && n.cover>=0) Artwork(n.cover,n.color,Modifier.fillMaxWidth().height(104.dp).clickable {dialog="Style"})
+            if(!focus) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Row(Modifier.widthIn(max=168.dp).clip(CircleShape).background(soft).pressable("Notebook"){dialog="Book"}
+                    .padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Glyph("folder",17.dp)
+                    Text(n.folder.ifBlank { "No notebook" },Modifier.padding(start=6.dp),
+                        fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                }
+                Spacer(Modifier.weight(1f))
+                RoundTool("spark","Writing tools",soft,accent,37.dp){dialog="Tools"}
+                Text(if(n.list)"${n.done.count{it}}/${n.tasks().size}" else "${n.body.length} chars",
+                    Modifier.clickable {dialog="Tools"}.padding(7.dp),fontSize=12.sp,color=accent)
+            }
+            AnimatedContent(targetState=if(focus)-1 else n.cover,label="Editor cover",transitionSpec={
+                (fadeIn()+scaleIn(bounce(),initialScale=.82f)) togetherWith fadeOut(tween(100))
+            }) { k ->
+                if(k>=0) Artwork(k,n.color,Modifier.fillMaxWidth().padding(top=12.dp).heightIn(max=127.dp)
+                    .aspectRatio(3f).clip(rounded).background(Color(0x08ffffff))
+                    .pressable("Change cover"){dialog="Style"},Format.Banner)
+                else Spacer(Modifier.height(0.dp))
+            }
             BasicTextField(n.title,{save(n.copy(title=it))},Modifier.fillMaxWidth().padding(vertical=12.dp),
-                singleLine=true,textStyle=style.copy(fontSize=29.sp,fontWeight=FontWeight.Bold),
+                singleLine=true,textStyle=style.copy(fontSize=31.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=(-1).sp),
                 cursorBrush=SolidColor(accent),decorationBox={inner->
                     Box { if(n.title=="") Text("Title",fontSize=29.sp,color=Color.LightGray);inner() }
                 })
             if(!focus) {
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    if(n.folder!="") AssistChip({dialog="Book"},{Text(n.folder)})
+                    
                     n.labels.forEach { tag->AssistChip({dialog="Tags"},{Text("#"+tag)}) }
                 }
                 n.clips.forEachIndexed { i,name ->
@@ -140,15 +160,34 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
             Spacer(Modifier.height(64.dp))
         }
         if(app.recordingId==n.id) Button({app.stopAudio()},Modifier.fillMaxWidth()){Text("Stop and save recording")}
-        if(!focus) CompositionLocalProvider(LocalContentColor provides accent) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.CenterVertically) {
-                IconButton({future.add(n);save(past.removeAt(past.lastIndex),false)},enabled=past.isNotEmpty()){Icon(Icons.AutoMirrored.Rounded.Undo,"Undo")}
-                IconButton({past.add(n);save(future.removeAt(future.lastIndex),false)},enabled=future.isNotEmpty()){Icon(Icons.AutoMirrored.Rounded.Redo,"Redo")}
-                Action(icons.Palette,"Covers and paper"){dialog="Style"}
-                Action(icons.Checklist,"Convert checklist"){save(n.copy(list=!n.list,done=emptyList()))}
-                Action(icons.Mic,"Record"){app.record(n.id)}
-                Action(Icons.AutoMirrored.Rounded.Label,"Tags"){dialog="Tags"}
-                Text(if(n.list)"${n.done.count { it }}/${n.tasks().size}" else "${n.body.length} chars",fontSize=12.sp)
+        AnimatedVisibility(visible=!focus,enter=slideInVertically(bounce()){it}+fadeIn(),exit=slideOutVertically{it}+fadeOut()) {
+            val names=listOf("undo","redo",if(n.list)"note" else "list","paint","mic","share",if(n.list)"plus" else "edit")
+            val labels=listOf("Undo","Redo","Change note type","Color and paper","Voice recording","Share",if(n.list)"Add item" else "Insert")
+            Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=9.dp),
+                horizontalArrangement=Arrangement.Center) {
+                Row(Modifier.widthIn(max=580.dp).fillMaxWidth().clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.lerp(bg,accent,.14f))
+                    .border(1.dp,Color(0x18ffffff),CircleShape).padding(7.dp),
+                    horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                    names.forEachIndexed { i,name->
+                        val enabled=when(i){0->past.isNotEmpty();1->future.isNotEmpty();else->true}
+                        val color=when {i==6->accent; i==4 && app.recordingId==n.id->Color(0xffff8383);else->Color(0x0fffffff)}
+                        Box(Modifier.weight(1f).height(46.dp).clip(segment(i,6)).background(color)
+                            .pressable(labels[i],enabled){
+                                when(i){
+                                    0->if(past.isNotEmpty()){future.add(n);save(past.removeAt(past.lastIndex),false)}
+                                    1->if(future.isNotEmpty()){past.add(n);save(future.removeAt(future.lastIndex),false)}
+                                    2->save(n.copy(list=!n.list,done=emptyList()))
+                                    3->dialog="Style"
+                                    4->app.record(n.id)
+                                    5->app.share(n.title+"\n\n"+if(n.list)n.tasks().joinToString("\n"){(if(it.second)"[x] " else "[ ] ")+it.first} else n.body)
+                                    6->if(n.list)save(n.withTasks(n.tasks()+("" to false))) else dialog="Insert"
+                                }
+                            },contentAlignment=Alignment.Center) {
+                            Glyph(name,22.dp,if(i==6)primaryInk else Color.White.copy(alpha=if(enabled)1f else .35f))
+                        }
+                    }
+                }
             }
         }
     }
@@ -218,31 +257,73 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
     }
 }
 
+private val shades="Slate Lake Lilac Mint Coral Honey Rose Ocean Plum Forest Clay Cobalt Grape Sea-glass Cocoa Olive Graphite Midnight".split(" ")
+
 @Composable fun StyleSheet(n:Note,dismiss:()->Unit,save:(Note)->Unit) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    val tone=palette[n.color].second
     ModalBottomSheet(onDismissRequest=dismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(bottom=32.dp)) {
-            Text("18 covers",fontSize=22.sp,fontWeight=FontWeight.Bold)
-            designs.indices.chunked(3).forEach { group->
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(bottom=26.dp)) {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Text("Color & paper",Modifier.weight(1f),fontSize=24.sp,fontWeight=FontWeight.ExtraBold)
+                RoundTool("check","Done",tone,primaryInk,action=dismiss)
+            }
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Text("Covers",Modifier.weight(1f),fontSize=18.sp,fontWeight=FontWeight.Bold)
+                TextButton({all=!all}) {Text(if(all)"Show fewer" else "All 18")}
+            }
+            val picks=if(all)designs.indices.toList() else (listOf(n.cover).filter { it>=0 }+designs.indices).distinct().take(6)
+            Column(Modifier.animateContentSize(bounce())) {
+                picks.chunked(3).forEach { group->
+                    Row { group.forEach { i->
+                        val chosen=n.cover==i
+                        val color=if(chosen)n.color else i
+                        val rim=palette[color].second
+                        val shape=RoundedCornerShape(17.dp)
+                        val scale by animateFloatAsState(if(chosen)1.14f else 1f,bounce(),label="Cover pop")
+                        Box(Modifier.weight(1f).padding(3.dp).clip(shape).background(palette[color].first)
+                            .then(if(chosen)Modifier.border(2.dp,rim,shape) else Modifier)
+                            .pressable("",selected=chosen){if(!chosen) save(n.copy(cover=i,color=i))}) {
+                            Column(Modifier.fillMaxWidth().padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Artwork(i,color,Modifier.size(55.dp).graphicsLayer {scaleX=scale;scaleY=scale})
+                                Text(designs[i],fontSize=13.sp,color=rim,fontWeight=FontWeight.Bold)
+                            }
+                            if(chosen) Box(Modifier.align(Alignment.TopEnd).padding(7.dp)){Glyph("check",17.dp,rim)}
+                        }
+                    } }
+                }
+            }
+            Row(Modifier.heightIn(min=46.dp),verticalAlignment=Alignment.CenterVertically) {
+                Text("Color · "+shades[n.color],Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.Bold)
+                if(n.cover>=0)TextButton({save(n.copy(cover=-1))}){Text("Remove cover")}
+            }
+            palette.indices.chunked(6).forEach { group->
                 Row { group.forEach { i->
-                    Column(Modifier.weight(1f).padding(3.dp).clip(RoundedCornerShape(18.dp)).background(palette[i].first)
-                        .clickable { save(n.copy(cover=i,color=i)) }.padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        Artwork(i,i,Modifier.size(52.dp))
-                        Text((if(n.cover==i)"✓ " else "")+designs[i],fontSize=13.sp)
+                    val (base,fg)=palette[i]
+                    val chosen=n.color==i
+                    val radius by animateDpAsState(if(chosen)14.dp else 32.dp,bounce(),label="Swatch")
+                    val shape=RoundedCornerShape(radius)
+                    Box(Modifier.weight(1f).padding(3.dp).height(46.dp).clip(shape).background(base)
+                        .border(if(chosen)2.dp else 1.dp,if(chosen)fg else fg.copy(alpha=.26f),shape)
+                        .pressable(shades[i],selected=chosen){save(n.copy(color=i))},contentAlignment=Alignment.Center) {
+                        if(chosen)Glyph("check",23.dp,fg)
                     }
                 } }
             }
-            TextButton({save(n.copy(cover=-1))}){Text("Remove cover")}
-            Text("Color")
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                palette.forEachIndexed { i,p->
-                    Box(Modifier.padding(4.dp).size(42.dp).clip(CircleShape).background(p.second).clickable { save(n.copy(color=i)) },
-                        contentAlignment=Alignment.Center){ if(n.color==i)Icon(icons.Check,"Selected",tint=ink) }
-                }
+            Text("Paper",Modifier.padding(vertical=12.dp),fontSize=18.sp,fontWeight=FontWeight.Bold)
+            papers.indices.chunked(4).forEach { group->
+                Row { group.forEach { i->
+                    val shape=RoundedCornerShape(16.dp)
+                    val active=n.paper==i
+                    Box(Modifier.weight(1f).padding(3.dp).height(76.dp).clip(shape)
+                        .background(palette[n.color].first).paper(n.copy(paper=i))
+                        .border(if(active)2.dp else 1.dp,if(active)tone else soft,shape)
+                        .pressable("",selected=active){save(n.copy(paper=i))},contentAlignment=Alignment.BottomCenter) {
+                        Text(papers[i],Modifier.padding(bottom=7.dp),fontSize=12.sp,color=tone,fontWeight=FontWeight.Bold)
+                        if(active)Box(Modifier.align(Alignment.TopCenter).padding(top=9.dp)){Glyph("check",18.dp,tone)}
+                    }
+                } }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState())) {
-                papers.forEachIndexed { i,p-> FilterChip(n.paper==i,{save(n.copy(paper=i))},{Text(p)},Modifier.padding(3.dp)) }
-            }
-            Button(dismiss,Modifier.fillMaxWidth()){Text("Done")}
         }
     }
 }
