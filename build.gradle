@@ -22,6 +22,7 @@ android {
         }
         test.java.srcDirs = ['tests']
     }
+    testOptions { unitTests.includeAndroidResources = true }
     buildFeatures { compose true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -36,10 +37,13 @@ dependencies {
     implementation 'androidx.compose.material:material-icons-extended'
     implementation 'androidx.compose.foundation:foundation'
     implementation 'androidx.compose.animation:animation'
+    testImplementation platform("androidx.compose:compose-bom:2024.12.01")
+    testImplementation "androidx.compose.ui:ui-test-junit4"
+    testImplementation "org.robolectric:robolectric:4.14.1"
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
 }
 
 tasks.withType(Test).configureEach {
-    testLogging { events 'passed', 'failed', 'skipped' }
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
 }

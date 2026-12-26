@@ -104,6 +104,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
         }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val railWidth=maxWidth
         val height=if(maxWidth>=640.dp)215.dp else 183.dp
         val peek=minOf(62.dp,maxWidth*.165f)
         val gap=9.dp
@@ -137,9 +138,9 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                     }
                     j==active->width=wide*(1-f)
                     j==active+1->{left=(wide+gap)*(1-f);width=peek+(wide-peek)*f}
-                    else->{left=maxWidth+gap-step*f;width=peek}
+                    else->{left=railWidth+gap-step*f;width=peek}
                 }
-                if(width<1.dp || left>=maxWidth)continue
+                if(width<1.dp || left>=railWidth)continue
                 val p=if(last==0)1f else ((width-peek)/(wide-peek)).coerceIn(0f,1f)
                 val n=pins[j]
                 key(n.id) {
@@ -148,7 +149,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                         .pressable(if(p<.5f)"Preview "+n.title else "",hold={hold(n)}) {
                             if(p<.5f)slide(j) else open(n)
                         }) {
-                        Box(Modifier.wrapContentWidth(Alignment.Start,unbounded=true)
+                        Box(Modifier.fillMaxSize().wrapContentWidth(Alignment.Start,unbounded=true)
                             .absoluteOffset(x=(width-wide)*.76f)) {
                             Hero(n,wide,((p-.47f)*2.3f).coerceIn(0f,1f),(j-x)*30f){options(n)}
                         }

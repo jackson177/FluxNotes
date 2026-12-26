@@ -78,9 +78,11 @@ data class Library(
         }
         fun examples() = Library(listOf(
             Note(title="Weekend plans",body="Visit the market\nPack lunch\nWalk by the river",list=true,
-                folder="Personal",cover=9,color=9,pin=true,demo=true),
-            Note(title="Ideas",body="Sketch a new book cover",folder="Ideas",cover=11,color=13,demo=true),
-            Note(title="Books",body="Build a summer reading list",cover=0,color=5,demo=true)
+                folder="Personal",cover=1,color=9,pin=true,demo=true),
+            Note(title="Travel ideas",body="Plan a day trip",cover=0,color=16,pin=true,demo=true,time=System.currentTimeMillis()-60000),
+            Note(title="Shopping list",body="Basil\nBread\nLemons",list=true,done=listOf(true,false,false),demo=true,time=System.currentTimeMillis()-120000),
+            Note(title="Ideas",body="Sketch a new book cover",folder="Ideas",cover=4,color=5,paper=7,demo=true,time=System.currentTimeMillis()-180000),
+            Note(title="Reading",body="Build a summer reading list",cover=15,color=15,paper=1,demo=true,time=System.currentTimeMillis()-240000)
         ),listOf("Personal","Ideas"))
     }
 }

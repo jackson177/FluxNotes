@@ -79,7 +79,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
     val colors=darkColorScheme(primary=accent,secondaryContainer=accent,onSecondaryContainer=ink,
         background=ink,surface=panel,onPrimary=ink,primaryContainer=accent,onPrimaryContainer=ink)
     MaterialTheme(colorScheme=colors,typography=Typography(bodyLarge=androidx.compose.ui.text.TextStyle(fontFamily=font,fontWeight=FontWeight.Medium,fontSize=16.sp),labelLarge=androidx.compose.ui.text.TextStyle(fontFamily=font,fontWeight=FontWeight.Bold,fontSize=16.sp))) {
-        CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=font)) {
+        CompositionLocalProvider(LocalContentColor provides Color.White,LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=font)) {
             var editing by rememberSaveable { mutableStateOf(start) }
             val note=db.notes.find { it.id==editing }
             Box(Modifier.fillMaxSize().background(ink)) {

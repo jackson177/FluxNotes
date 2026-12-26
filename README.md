@@ -1,7 +1,7 @@
 <h1 align="center">Flux Notes</h1>
 <p align="center">
   A native Jetpack Compose notebook for text, checklists and voice recordings.<br>
-  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.0 development build
+  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.1 development build
 </p>
 <p align="center">
   <a href="https://github.com/jackson177/FluxNotes/releases/download/Main/FluxNotes.apk"><strong>Previous APK · 1.4.1 (WebView)</strong></a> ·
@@ -14,7 +14,7 @@
 
 ## Try the Compose build
 
-Open [GitHub Actions](https://github.com/jackson177/FluxNotes/actions/workflows/build.yml), choose a successful **main** run for the Compose migration or later, and download the **FluxNotes** artifact while signed in. Extract the ZIP to find the APK. The poster above shows version 1.4.1. The native version redraws the covers and replaces the browser interface.
+Open [GitHub Actions](https://github.com/jackson177/FluxNotes/actions/workflows/build.yml), choose a successful **main** run for the Compose migration or later, and download the **FluxNotes** artifact while signed in. Extract the ZIP to find the APK. The poster above shows version 1.4.1. The native version uses the original vector designs in Compose, without a browser interface.
 
 **Before updating**, use **Menu → Export backup** and keep the ZIP private. The Compose build uses the same application ID, private preferences and M4A directory. Only an APK signed with the same key can update your installation in place. A preview signed with a temporary key is for a separate test device. Uninstalling clears local notes and recordings.
 
@@ -22,7 +22,7 @@ Open [GitHub Actions](https://github.com/jackson177/FluxNotes/actions/workflows/
 
 Give your weekend plans a green flower and your ideas a bright star. Flux Notes keeps the same artwork in the editor, grid, list and pinned carousel. Its rounded cards and geometric covers take inspiration from Material 3 Expressive.
 
-1. Open a note and tap the palette to see all 18 covers.
+1. Open a note and tap the palette, then **All 18**.
 2. Choose a design. Tap a swatch to change the color without changing the paper.
 3. Pin the note and swipe through your favorites at the top of the home screen.
 
@@ -64,7 +64,8 @@ The first label becomes the notebook. Other labels remain searchable. Imports ar
 
 | Version | Highlights |
 | --- | --- |
-| **2.0 (development)** | Native Compose screens, swipeable tabs, a sliding tab indicator and animated note rearrangement. |
+| **2.1** | Restored all 18 original covers, eight paper previews, a sliding pinned shelf, filled tab icons, connected filters and a floating editor toolbar. |
+| **2.0** | Native Compose screens, swipeable tabs, a sliding tab indicator and animated note rearrangement. |
 | **1.4.1** | Switch between grid and list without leaving the screen. The app saves the layout. |
 | **1.4** | Choose from 18 covers, recolor artwork and hide the banner in Focus mode. |
 | **1.3** | Swipe through illustrated pinned cards, tap the next preview or select a dot. |
