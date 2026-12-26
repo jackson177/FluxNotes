@@ -1,15 +1,30 @@
-<h1 align="center">Flux Notes</h1>
 <p align="center">
-  A native Android notebook for notes, checklists and voice recordings.<br>
-  <strong>Android 8.0+</strong> · Offline-first · Material 3 Expressive
+  <img src="docs/icon.svg" width="128" alt="Flux Notes app icon">
 </p>
+
+<h1 align="center">Flux Notes</h1>
+
 <p align="center">
-  <a href="https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk"><strong>Download Flux Notes 2.1.1</strong></a> ·
+  A native Android notebook for notes, checklists and voice recordings.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0 or newer">
+  <img src="https://img.shields.io/badge/Offline-first-455A64?style=flat-square" alt="Offline-first">
+  <img src="https://img.shields.io/badge/Material%203-Expressive-6750A4?style=flat-square" alt="Material 3 Expressive">
+</p>
+
+<p align="center">
+  <a href="https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk"><img src="https://img.shields.io/badge/Download-Flux%20Notes%202.1.1-F59D00?style=for-the-badge&logo=android&logoColor=white" alt="Download Flux Notes 2.1.1"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/jackson177/FluxNotes/releases">All releases</a> ·
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
 
-> **Latest stable release: 2.1.1.** The default branch contains ongoing work for the next release; features and version numbers there may differ from the downloadable stable APK.
+> [!NOTE]
+> **Latest stable release: 2.1.1.** The default branch contains ongoing work for the next release, so its features and version numbers may differ from the stable APK.
 
 ## Screenshots
 
