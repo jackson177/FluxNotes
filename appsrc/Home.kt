@@ -80,7 +80,9 @@ val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
                 Home(app) { editing=it }
                 AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(tween(310)){it/6},
                     exit=fadeOut(tween(150))+slideOutVertically(tween(200)){it/8}) {
-                    val shown=note ?: return@AnimatedVisibility
+                    val last=remember { mutableStateOf(note) }
+                    if(note!=null) SideEffect {last.value=note}
+                    val shown=note ?: last.value ?: return@AnimatedVisibility
                     key(shown.id) { Editor(app,shown) { editing=null } }
                 }
             }

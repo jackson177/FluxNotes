@@ -30,7 +30,8 @@ public abstract class Device extends ComponentActivity {
  boolean valid(String name){return name!=null&&name.matches("[a-f0-9]{32}");}
  public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
   super.onRequestPermissionsResult(code,permissions,results);
-  if(code==81&&results.length>0&&results[0]==0)startRecording();else message("Allow microphone access to record a voice note");
+  if(code!=81)return;
+  if(results.length>0&&results[0]==0)startRecording();else message("Allow microphone access to record a voice note");
  }
  void stopPlayer(){if(player!=null){player.release();player=null;playing="";audioChanged(owner, playing);}}
  void startRecording(){

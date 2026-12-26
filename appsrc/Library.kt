@@ -10,7 +10,7 @@ private fun JSONObject.strings(key: String) = optJSONArray(key)?.values()?.map {
 private fun JSONArray.checks() = values().map { if (it == JSONObject.NULL) false else it as Boolean }
 data class Revision(val data: String, val time: Long)
 data class Note(
-    val id: String = id(), val title: String = "", val body: String = "",
+    val id: String = studio.flux.notes.id(), val title: String = "", val body: String = "",
     val folder: String = "", val color: Int = 0, val cover: Int = -1, val paper: Int = 0,
     val list: Boolean = false, val done: List<Boolean> = emptyList(),
     val pin: Boolean = false, val star: Boolean = false, val state: String = "",

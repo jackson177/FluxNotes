@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import org.json.JSONArray
 
 class Main : Device() {
+    @Volatile private var latest=Library()
     var db by mutableStateOf(Library())
         private set
     var recordingId by mutableStateOf("")
@@ -30,6 +31,7 @@ class Main : Device() {
             return
         }
         loaded=true
+        latest=db
         val shared=if(state==null && intent.action==Intent.ACTION_SEND) intent.getStringExtra(Intent.EXTRA_TEXT) else null
         val start=shared?.let { Note(body=it) }
         if(start!=null) putNote(start)
@@ -37,6 +39,7 @@ class Main : Device() {
     }
     fun change(next: Library) {
         db=next
+        latest=next
         persist(230)
     }
     private fun persist(delay: Long) {
@@ -68,9 +71,9 @@ class Main : Device() {
         val n=db.notes.find { it.id==noteId } ?: return
         putNote(n.copy(clips=n.clips+clipId,time=System.currentTimeMillis(),demo=false))
     }
-    override fun photoChanged() { portrait=store.getString("photo","").orEmpty() }
+    public override fun photoChanged() { portrait=store.getString("photo","").orEmpty() }
     override fun imported(data: String,keep: Boolean) {
-        val incoming=if(keep) db.fromKeep(JSONArray(data)) else Library.decode(data)
+        val incoming=if(keep) latest.fromKeep(JSONArray(data)) else Library.decode(data)
         runOnUiThread {
             val ids=db.notes.map { it.id }.toSet()
             pending=incoming.copy(notes=incoming.notes.distinctBy { it.id }.filterNot { it.id in ids })
