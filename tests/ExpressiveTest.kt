@@ -22,7 +22,12 @@ class ExpressiveTest {
     }
 
     private fun preview(label:String) {
-        val view=ui.onRoot().captureToImage().asAndroidBitmap()
+        val view=ui.runOnIdle {
+            val root=ui.activity.window.decorView
+            android.graphics.Bitmap.createBitmap(root.width,root.height,android.graphics.Bitmap.Config.ARGB_8888).also {
+                root.draw(android.graphics.Canvas(it))
+            }
+        }
         val bitmap=android.graphics.Bitmap.createScaledBitmap(view,392,860,true)
         val stream=java.io.ByteArrayOutputStream()
         bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,86,stream)
@@ -31,7 +36,7 @@ class ExpressiveTest {
 
     @Test fun switchTabsFilterAndCustomize() {
         settle()
-        runCatching { preview("home") }
+        preview("home")
         ui.onNodeWithText("Weekend plans").assertIsDisplayed()
         ui.onNodeWithText("Weekend plans").performTouchInput { swipeLeft() }
         settle()
@@ -44,10 +49,12 @@ class ExpressiveTest {
         ui.onNodeWithText("Checklists").assertIsDisplayed()
         ui.onNodeWithText("All").performClick()
         settle()
-        ui.onAllNodesWithText("Books").onLast().performClick()
+        ui.onNodeWithText("Books").performTouchInput { click() }
         settle()
+        preview("books")
+        println(ui.onRoot().printToString())
         ui.onNodeWithText("New notebook").assertIsDisplayed()
-        ui.onAllNodesWithText("Notes").onLast().performClick()
+        ui.onNodeWithText("Notes").performTouchInput { click() }
         settle()
         ui.onNodeWithText("New note").performClick()
         settle()
