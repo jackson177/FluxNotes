@@ -1,51 +1,102 @@
-# Flux Notes 1.4.1
+<h1 align="center">Flux Notes</h1>
+<p align="center">
+  An offline Android notebook for text, checklists and voice recordings.<br>
+  <strong>Android 8.0+</strong> · Current Android System WebView required
+</p>
+<p align="center">
+  <a href="https://github.com/jackson177/FluxNotes/releases/download/Main/FluxNotes.apk"><strong>Download Flux Notes 1.4.1 for Android</strong></a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases/latest">Latest release</a> ·
+  <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
+</p>
+<p align="center">
+  <img src="docs/flux-notes.png" width="420" alt="Flux Notes preview with a pinned weekend plan and illustrated covers for Ideas and Books">
+</p>
 
-This offline Android app uses a local WebView, a Java activity, Outfit variable type, and custom SVG. It requires Android 8 or later and a current Android System WebView. No network or broad storage permission is requested.
+## Find a note by its cover
 
-## Running and rebuilding
+Give your weekend plans a green flower and your ideas a bright star. Flux Notes keeps the same artwork in the editor, grid, list and pinned carousel. Its rounded cards and geometric covers take inspiration from Material 3 Expressive.
 
-Open the project with Android Studio, JDK 17, Gradle 8.9 and Android SDK platform 35. Run Gradle's assembleDebug or generate a signed APK with your own keystore. This Gradle configuration is for development. The delivered package was built directly with build.sh on Linux using JDK 21, Eclipse compiler 3.38.0 at sdk/ecj.jar, Android build tools 34.0.0 at sdk/android-14 and platform 35 at sdk/android-35. Supply a private signing.p12 and its single-line password file pass locally for that script. No private signing files are in this archive. A differently signed build cannot update the supplied APK in place. Export notes before switching builds.
+1. Open a note and tap the palette, then **All 18**.
+2. Choose a design. Tap a swatch to change the color without changing the paper.
+3. Pin the note and swipe through your favorites at the top of the home screen.
 
-For browser tests install Python Playwright, set the executable_path in test.py to a local Chromium executable and run python test.py from the project root. Tests exercise the browser storage fallback. Device integration requires Android testing.
+Tap the banner to change the design later. **Remove cover** keeps the color and paper. Pinned notes without a custom cover get automatic artwork.
 
-## Using the app
+## Capture and organize
 
-Tap New note or its arrow for templates. Press and hold a card to select multiple notes. Tap F for colors, backups, or removing examples. Pin notes to populate the illustrated shelf. Create notebooks under Books and assign them in the editor. Swipe the shelf sideways. The editor saves changes as you type. A checklist uses one line per item. Switching types clears checkmarks. Undo history lasts for the current edit session.
+| What you want to do | How to do it |
+| --- | --- |
+| Start a list | Tap the arrow beside **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
+| Record a thought | Choose **Voice note** or tap the microphone in an open note. Allow microphone access, then stop and save before leaving the app. |
+| Group notes | Create a notebook in **Books** and assign it in the editor. Long-press a card to select multiple notes. |
+| Find an unfinished task | In **Search**, combine the unfinished lists filter with a tag or search term. Filters also cover recordings and pinned notes. |
+| Write without distractions | Tap the editor sparkle and choose Focus mode. Tap **Done** or go back to show the controls again. |
+| Change the layout | Tap the header layout button to switch between list and grid. The app remembers your choice. |
 
-## Data
+The editor saves as you type. Undo lasts for the current session. The sparkle menu also includes case-sensitive find and replace, text size, tags and version history.
 
-Notes are stored as JSON in private app preferences. Export a backup through Menu before uninstalling or clearing storage. Exports contain plain text, including archived and trashed notes. Keep them private. Import adds missing IDs and notebooks, skips existing IDs even if edited, and leaves device preferences alone. Flux ZIP imports support up to 32 MiB of JSON and 1 GiB of new recordings. Older JSON backups are accepted. Designed for personal text collections, not large binary attachments. Android wallpaper accent is sampled at launch on Android 12 and higher. Select Flux silver for the reference palette.
+**Recover an edit.** The first change to a saved title, body or checklist in a session captures the previous text and checkmarks. Flux Notes keeps up to five versions per note. Restoring a version leaves recordings, tags and colors intact.
 
-Outfit license is in assets/OFL.txt.
+## Privacy and backups
 
-## Changes in 1.1
+Flux Notes requests no network or broad storage permission. It stores notes as JSON in private app preferences and recordings as private M4A files. Sharing a note as text omits recordings. The profile photo stays on the device and is excluded from backups.
 
-Choose the arrow next to New note for Voice note, or use the microphone in an existing note. Grant microphone access when prompted. Stop and save before leaving the app. Recordings are private M4A files. Backups include them in an unencrypted ZIP. Text sharing omits recordings. The profile image stays local and is outside the backup. Tap the profile circle and go to Profile & header to customize the image and the header lightbulb. The launcher controls adaptive icon theming.
+> [!IMPORTANT]
+> Export a backup from **Menu** before uninstalling, clearing storage or switching to a differently signed build. Keep exports private. The ZIP is unencrypted and includes recordings, archived and trashed notes, and earlier versions that may contain deleted text.
 
-To migrate from Keep, visit https://takeout.google.com and deselect all products except Keep. Select a one-time ZIP export and download it. In Menu choose Import Google Keep, choose the ZIP or an individual Keep JSON note and review the count. Repeat for each ZIP if the export is split. Up to 16 MiB of JSON per ZIP or 8 MiB per single JSON file is supported. The first label sets the notebook. Other labels are searchable. Imported notes are local copies. Reimporting changed text can create a new copy. Trashed items, attachment files, reminders, collaborators and rich formatting are not transferred. Keep the original export.
+Imports add missing notes and notebooks. Existing IDs are skipped even if the text has changed. Device preferences stay intact. Flux ZIP imports accept up to 32 MiB of JSON and 1 GiB of new recordings. Older JSON backups are supported. Permanently deleting a note removes its local history but leaves previously exported copies intact.
 
-The two bulb drawings and gradient were adapted from google_keep in the user-supplied Expressive Icons 32 APK. Check permissions before redistributing. To test the extra browser functionality run python more.py. For the archive fixture test use an org.json jar at sdk/json.jar (tested with 20240303), create out/ and run python archive_test.py. Android hardware tests remain outstanding.
+## Import from Google Keep
 
-## Changes in 1.2
+1. In [Google Takeout](https://takeout.google.com/), deselect everything except Keep. Request a one-time ZIP export.
+2. In Flux Notes, open **Menu → Import Google Keep**. Choose the ZIP or a single Keep JSON note and review the count.
+3. Repeat for each part of a split export. Keep the original files.
 
-Tap the sparkle in the editor to enter focus mode, find or replace case-sensitive text in the body, change text size, manage tags, edit a checklist or restore earlier versions. Tap Done in focus mode or use Back to reveal the controls. The Search tab has filters for unfinished lists, recordings, pinned notes and tags. Combine a tag with a filter or a query.
+The first label becomes the notebook. Other labels remain searchable. Imports are local copies, so importing edited text again can create duplicates. Trashed items, attachments, reminders, collaborators and rich formatting do not transfer. The JSON limit is 16 MiB per ZIP or 8 MiB per individual file.
 
-The first change to a saved note's title, body or checklist per editing session captures its previous text and checked items. Up to five versions per note are stored with the library, including in backup exports. These may contain text you removed. Permanent deletion of the note also removes its history from the active library. Separate exported copies remain. Restoring text leaves recordings, tags and color intact.
+## Changelog
 
-The bottom indicator uses the Android emphasized timing path, 40% to 100% horizontal expansion, constant height and a short opacity change. On Android 11 and later the activity draws its own inset backgrounds behind transparent bars. Some keyboards and device overlays can supply their own colors. Earlier releases of Android use direct bar colors. Device validation is outstanding.
+| Version | Highlights |
+| --- | --- |
+| **1.4.1** | Switch between grid and list without leaving the screen. The app saves the layout. |
+| **1.4** | Choose from 18 covers, recolor artwork and hide the banner in Focus mode. |
+| **1.3** | Swipe through illustrated pinned cards, tap the next preview or select a dot. |
+| **1.2** | Focus mode, search filters, tags, find and replace, and five versions per note. |
+| **1.1** | Voice notes, Google Keep imports, recording backups and profile customization. |
 
-Run python newtests.py after configuring the browser path in test.py. The motion preview is rendered from browser animation frames with example notes. It excludes system UI.
+<details>
+<summary><strong>Build from source</strong></summary>
 
-## Changes in 1.3
+Flux Notes uses a Java activity, a local WebView, custom SVG artwork and the Outfit variable font.
 
-The header bulb has no background in either mode. The launcher artwork is unchanged. Pinned note covers now use the note color with geometric patterns. Drag the shelf, tap the narrow preview or select a dot. The shelf clips fixed-size artwork, uses release velocity and accepts a new gesture while settling. Opening and closing share the title and card bounds. The motion preview uses the browser UI and example notes. Device frame rates may differ.
+For development, open the project in Android Studio with JDK 17, Gradle 8.9 and Android SDK platform 35. Run `gradle assembleDebug` or generate a signed APK with your own keystore. Android cannot update an installed APK in place with a differently signed build.
 
-Run python decktest.py to exercise multiple pins, swipe reversal, interrupted settling, card return and background transparency. The preview script additionally requires FFmpeg.
+The alternative Linux build uses `build.sh`, JDK 21, Eclipse compiler 3.38.0 at `sdk/ecj.jar`, Android build tools 34.0.0 at `sdk/android-14`, and platform 35 at `sdk/android-35`. Supply `signing.p12` and a single-line password file named `pass` locally. Keep both out of version control.
 
-## Changes in 1.4
+</details>
 
-Open a note and tap the palette, then All 18. Selecting a cover applies its suggested color to the note and shows the same artwork in the editor, grid, list and pinned carousel. Tap the editor banner to reopen the designs. The color swatches recolor the active design without changing the paper. Remove cover keeps the color and paper. Pinned notes without a custom cover retain their automatic artwork. Focus mode hides the editor banner. Existing backups without cover choices remain compatible. The designs.py browser test covers selection, undo, recoloring, paper, pinning, reload, backup restore and removal.
+<details>
+<summary><strong>Tests and motion preview</strong></summary>
 
-## 1.4.1
+Install Playwright for Python and set `executable_path` in `test.py` to your local Chromium executable. Run these commands from the project root.
 
-The header layout button switches between list and grid in place and saves the preference. Run python layout_test.py with the Chromium path configured in test.py.
+```sh
+python test.py
+python more.py
+python newtests.py
+python decktest.py
+python designs.py
+python layout_test.py
+```
+
+For archive fixtures, place the org.json JAR (tested with 20240303) at `sdk/json.jar`, create `out/` and run `python archive_test.py`. The preview script requires FFmpeg and renders browser frames with example notes, excluding system UI.
+
+Browser tests exercise fallback storage. Android integration still needs device testing, including keyboard and system bar behavior. Android 11 and later use transparent bars with inset backgrounds drawn by the activity. Earlier versions use direct bar colors.
+
+</details>
+
+## Appearance and credits
+
+Tap the profile circle for **Profile & header** to customize the photo and lightbulb. Android 12 and later sample the wallpaper accent at launch. Select **Flux silver** for the reference palette. Adaptive icon theming depends on your launcher.
+
+[Outfit font license](assets/OFL.txt) · The two bulb drawings and gradient were adapted from the `google_keep` artwork in Expressive Icons 32. Check redistribution permissions before reusing the artwork.
