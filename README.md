@@ -1,101 +1,107 @@
 <h1 align="center">Flux Notes</h1>
 <p align="center">
-  A native Jetpack Compose notebook for text, checklists and voice recordings.<br>
-  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.1.1
+  A native Android notebook for notes, checklists and voice recordings.<br>
+  <strong>Android 8.0+</strong> · Offline-first · Material 3 Expressive
 </p>
 <p align="center">
-  <a href="https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk"><strong>Download APK · 2.1.1</strong></a> ·
-  <a href="https://github.com/jackson177/FluxNotes/releases/latest">Changelog</a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk"><strong>Download Flux Notes 2.1.1</strong></a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases">All releases</a> ·
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
+
 <p align="center">
-  <img src="docs/flux-notes.png" width="420" alt="Flux Notes 1.4.1 preview with a pinned weekend plan and illustrated covers for Ideas and Books">
+  <img src="docs/flux-notes.png" width="420" alt="Flux Notes legacy preview showing illustrated note covers and pinned notes">
 </p>
 
-## Install Flux Notes
+> **Latest stable release: 2.1.1.** The default branch contains ongoing work for the next release; features and version numbers there may differ from the downloadable stable APK.
 
-Download [FluxNotes.apk](https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk) directly on Android. The poster above shows version 1.4.1. The native version uses the original vector designs in Compose.
+## A notebook that feels personal
 
-**Before updating**, use **Menu → Export backup** and keep the ZIP private. The Compose build uses the same application ID, private preferences and M4A directory. Only an APK signed with the same key can update your installation in place. A preview signed with a temporary key is for a separate test device. Uninstalling clears local notes and recordings.
+Flux Notes combines a calm writing space with expressive visual details. Choose from 18 illustrated covers, customize paper and color, pin important notes, and switch between a compact grid and a list.
 
-## Find a note by its cover
+- **Notes and checklists** — capture ideas, plans and tasks.
+- **Voice recordings** — record thoughts directly inside a note.
+- **Notebooks and tags** — keep related work together and make it searchable.
+- **Pinned notes** — swipe through favorites from the home screen.
+- **Personalization** — illustrated covers, color palettes, paper styles, profile photo and layout options.
+- **Focus mode** — hide editor controls when you want room to write.
+- **History** — undo during an editing session and restore up to five saved versions.
 
-Give your weekend plans a green flower and your ideas a bright star. Flux Notes keeps the same artwork in the editor, grid, list and pinned carousel. Its rounded cards and geometric covers take inspiration from Material 3 Expressive.
+## Install
 
-1. Open a note and tap the palette, then **All 18**.
-2. Choose a design. Tap a swatch to change the color without changing the paper.
-3. Pin the note and swipe through your favorites at the top of the home screen.
+Download [FluxNotes.apk](https://github.com/jackson177/FluxNotes/releases/download/v2.1.1/FluxNotes.apk) on your Android device, or browse [all releases](https://github.com/jackson177/FluxNotes/releases).
 
-Tap the banner to change the design later. **Remove cover** keeps the color and paper. Pinned notes without a custom cover get automatic artwork.
+**Before updating:** open **Menu → Export backup** and keep the ZIP somewhere safe. Install over your existing app; do not uninstall first. An update must be signed with the same signing key as the installed version. If Android rejects the update, keep the existing installation and ask for help rather than uninstalling it. Uninstalling or clearing app storage deletes local notes and recordings.
 
-## Capture and organize
+## Make it yours
 
-| What you want to do | How to do it |
+### Covers, colors and paper
+
+Open a note, tap its style or palette control, and browse the 18 illustrated covers. Pick a color independently of the artwork, then choose a paper style. The same cover appears on the home card and in the editor. You can remove a cover without losing the note's color or paper choice.
+
+### Capture and organize
+
+| Task | How |
 | --- | --- |
-| Start a list | Tap the arrow next to **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
-| Record a thought | Choose **Voice note** or tap the microphone in an open note. Allow microphone access, then stop and save before leaving the app. |
-| Group notes | Create a notebook in **Books** and assign it in the editor. Long-press a card to start selecting notes. |
-| Find an unfinished task | In **Search**, combine the unfinished lists filter with a tag or search term. Filters also cover recordings and pinned notes. |
-| Write without distractions | Tap the editor sparkle and choose Focus mode. Tap **Done** or go back to show the controls again. |
-| Change the layout | Tap the header layout button to switch between list and grid. The app remembers your choice. |
+| Create a note or list | Tap **New note**. Use the adjacent template control to start from a checklist template. |
+| Record audio | Choose **Voice note** or tap the microphone in an open note. Allow microphone access, then stop and save the recording before leaving. |
+| Organize notes | Create a notebook in **Books**, then assign it from the editor. Add tags to make notes easier to find. |
+| Find something | Use **Search** with text, tags and filters for lists, starred notes, recordings and unfinished tasks. |
+| Focus on writing | Open the editor sparkle menu and choose **Focus mode**. Tap **Done** or go back to restore the controls. |
+| Change the layout | Use the layout control in the header to switch between grid and list. |
 
-The editor saves as you type. Undo lasts for the current session. The sparkle menu also includes case-sensitive find and replace, text size, tags and version history.
+The editor saves as you type. Its tools include text sizing, find and replace, tags, voice recordings and version history.
 
-**Recover an edit.** The first change to a saved title, body or checklist in a session captures the previous text and checkmarks. Flux Notes keeps up to five versions per note. Restoring a version leaves recordings, tags and colors intact.
+## Backups, imports and privacy
 
-## Privacy and backups
+Flux Notes stores notes and recordings locally. It does not require an account or a network connection for normal note-taking.
 
-Flux Notes requests no network or broad storage permission. It stores notes as JSON in private app preferences and recordings as private M4A files. Sharing a note as text omits recordings. The profile photo stays on the device and is excluded from backups.
+- Notes are stored in private app preferences; audio recordings are stored as private M4A files.
+- Sharing a note as text does not include its recordings.
+- The profile photo stays on the device and is excluded from backups.
+- Imports add missing notes and notebooks. Existing note IDs are skipped, even if their text differs.
+- Older JSON backups are supported.
 
 > [!IMPORTANT]
-> Export a backup from **Menu** before uninstalling, clearing storage or switching to a differently signed build. Keep exports private. The ZIP is unencrypted and includes recordings, archived and trashed notes, and earlier versions that may contain deleted text.
+> Backup ZIP files are **not encrypted**. They can contain recordings, archived and trashed notes, and previous versions that may include text you later deleted. Keep exported backups private and store them somewhere secure.
 
-Imports add missing notes and notebooks. Existing IDs are skipped even if the text has changed. Device preferences stay intact. Flux ZIP imports accept up to 32 MiB of JSON and 1 GiB of new recordings. Older JSON backups are supported. Permanently deleting a note removes its local history but leaves previously exported copies intact.
+### Import from Google Keep
 
-## Import from Google Keep
+1. In [Google Takeout](https://takeout.google.com/), select Google Keep and request an export.
+2. In Flux Notes, open **Menu → Import Google Keep**.
+3. Select the exported ZIP or an individual Keep JSON file and review the import count.
 
-1. In [Google Takeout](https://takeout.google.com/), deselect everything except Keep. Request a one-time ZIP export.
-2. In Flux Notes, open **Menu → Import Google Keep**. Choose the ZIP or a single Keep JSON note and review the count.
-3. Repeat for each part of a split export. Keep the original files.
-
-The first label becomes the notebook. Other labels remain searchable. Imports are local copies, so importing edited text again can create duplicates. Trashed items, attachments, reminders, collaborators and rich formatting do not transfer. The JSON limit is 16 MiB per ZIP or 8 MiB per individual file.
+The first Keep label becomes the notebook; other labels remain searchable. Imports are local copies. Attachments, reminders, collaborators and rich formatting do not transfer.
 
 ## Changelog
 
 | Version | Highlights |
 | --- | --- |
-| **2.1** | Restored all 18 original covers, eight paper previews, a sliding pinned shelf, filled tab icons, connected filters and a floating editor toolbar. |
-| **2.0** | Native Compose screens, swipeable tabs, a sliding tab indicator and animated note rearrangement. |
-| **1.4.1** | Switch between grid and list without leaving the screen. The app saves the layout. |
-| **1.4** | Choose from 18 covers, recolor artwork and hide the banner in Focus mode. |
-| **1.3** | Swipe through illustrated pinned cards, tap the next preview or select a dot. |
-| **1.2** | Focus mode, search filters, tags, find and replace, and five versions per note. |
-| **1.1** | Voice notes, Google Keep imports, recording backups and profile customization. |
+| **2.1.1** | Native Jetpack Compose release; compact scrolling create control, smoother editor transitions, profile-ring polish and restored notebook features. |
+| **2.1** | Restored 18 original covers, eight paper styles, sliding pinned shelf, filled tab icons, connected filters and floating editor toolbar. |
+| **2.0** | Native Compose screens, swipeable tabs, animated tab indicator and note rearrangement. |
+| **1.4.1** | Grid and list layouts with a saved layout preference. |
+| **1.4** | 18 covers, recolorable artwork and Focus mode cover controls. |
+| **1.3** | Swipeable pinned cards and page indicators. |
+| **1.2** | Focus mode, search filters, tags, find and replace, and version history. |
+| **1.1** | Voice notes, Google Keep import, recording backups and profile customization. |
 
-<details>
-<summary><strong>Build from source</strong></summary>
+## Build from source
 
-Install JDK 21, Gradle 8.9 and Android SDK platform 35. Point ANDROID_HOME at the SDK. From the project root run the following commands.
+Requirements: JDK 21, Gradle 8.9 and Android SDK platform 35. Set `ANDROID_HOME` to your SDK location, then run:
 
 ```sh
 gradle testDebugUnitTest assembleDebug
-# Or run the same unsigned release build as CI
+# Or run the release build used by CI
 bash build.sh
 ```
 
-The Gradle project uses Kotlin, Jetpack Compose, Material 3 and a Java Android activity base for audio and file operations. The GitHub Actions workflow signs the release build with configured repository keys on main and uses a temporary key for previews.
+The project uses Kotlin, Jetpack Compose, Material 3 and a Java Android activity base for audio and file operations. GitHub Actions runs the test and build workflow on pushes and pull requests.
 
-</details>
+## Compatibility and testing
 
-<details>
-<summary><strong>Compatibility tests and device checks</strong></summary>
+The test suite covers legacy JSON upgrades, note history, duplicate imports, Google Keep checklists, backup merging and invalid recording paths. Before distributing a build, test a same-key upgrade on a spare device with a backup. Also verify note and recording restore, keyboard behavior, microphone permission handling, gestures and rotation on real devices.
 
-The JVM tests cover 1.4.1 JSON, revisions, duplicate imports, Keep checklists and recording IDs. Before distributing a build, test a same-key upgrade on a spare device with a backup. Verify that pinned covers, checkmarks, books and recordings survive restart and backup restore. Try switching tabs mid-swipe, editing with the keyboard visible, denying microphone access and rotating the device.
+## Credits
 
-</details>
-
-## Appearance and credits
-
-Tap the profile circle to change the picture or header bulb. Choose **Menu → Palette → Wallpaper** on Android 12 or later for a system accent.
-
-[Outfit font license](assets/OFL.txt) · The original bulb artwork was adapted from Expressive Icons 32. Check redistribution permissions before reusing the artwork.
+[Outfit font license](assets/OFL.txt). The original bulb artwork was adapted from Expressive Icons 32; check redistribution permissions before reusing the artwork.
