@@ -209,17 +209,24 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
 @Composable fun NotesPage(app:Main,page:Int,folder:String,area:String,query:String,search:(String)->Unit,
     sort:()->Unit,options:(Note)->Unit,filter:Int,choose:(Int)->Unit,selected:Set<String>,hold:(Note)->Unit,click:(Note)->Unit) {
     val db=app.db
-    val list=remember(db.notes,db.sort,query,folder,area,filter,page) {
+    var quick by rememberSaveable { mutableIntStateOf(0) }
+    var tagFilter by rememberSaveable { mutableStateOf("") }
+    val list=remember(db.notes,db.sort,query,folder,area,filter,page,quick,tagFilter) {
+        val words=query.trim().split(Regex("\\s+"))
         val filtered=db.notes.filter { n ->
             n.state==area && (folder.isEmpty()||n.folder==folder) &&
-                (page!=2||query.isBlank()||listOf(n.title,n.body,n.folder).plus(n.labels).any { it.contains(query,true) }) &&
+                (page!=2 || ((tagFilter=="" || tagFilter in n.labels) &&
+                    words.all { word-> (listOf(n.title,n.body,n.folder)+n.labels).any { it.contains(word,true) } } &&
+                    when(quick) {
+                        1->n.pin
+                        2->n.clips.isNotEmpty()
+                        3->n.list && n.body.split('\n').withIndex().any { (i,text)->text.isNotBlank() && n.done.getOrNull(i)!=true }
+                        else->true
+                    })) &&
                 when(filter){
                     1->!n.list
                     2->n.list
                     3->n.star
-                    4->n.pin
-                    5->n.clips.isNotEmpty()
-                    6->n.list && n.body.split('\n').indices.any { n.done.getOrNull(it)!=true }
                     else->true
                 }
         }
@@ -229,7 +236,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
     val rest=if(pins.isEmpty())list else list.filterNot { it.pin }
     val grid=rememberLazyGridState()
     val columns=if(db.list)1 else if(LocalConfiguration.current.screenWidthDp>=680)3 else 2
-    LaunchedEffect(filter,folder,area,query){if(grid.firstVisibleItemIndex>0)grid.scrollToItem(0)}
+    LaunchedEffect(filter,quick,folder,area,query,tagFilter){if(grid.firstVisibleItemIndex>0)grid.animateScrollToItem(0)}
     LazyVerticalGrid(GridCells.Fixed(columns),state=grid,
         contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=104.dp),
         horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(if(db.list)3.dp else 7.dp)) {
@@ -254,9 +261,9 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                 FilterGroup(filter,choose)
                 if(page==2) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                     listOf("Pinned","Voice","Unfinished").forEachIndexed { i,label->
-                        FilterChip(filter==i+4,{choose(if(filter==i+4)0 else i+4)},{Text(label)},shape=CircleShape)
+                        FilterChip(quick==i+1,{quick=if(quick==i+1)0 else i+1},{Text(label)},shape=CircleShape)
                     }
-                    db.notes.flatMap { it.labels }.distinct().forEach { tag-> TextButton({search(tag)}){Text("#"+tag)} }
+                    db.notes.flatMap { it.labels }.distinct().forEach { tag-> FilterChip(tagFilter==tag,{tagFilter=if(tagFilter==tag)"" else tag},{Text("#"+tag)},shape=CircleShape) }
                 }
             }
         }

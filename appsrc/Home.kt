@@ -88,7 +88,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
                 if(note==null) screens.SaveableStateProvider("tabs") {
                     Box(Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding().imePadding()) { Home(app) { editing=it } }
                 }
-                AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(bounce()){it/7}+scaleIn(animationSpec=bounce(),initialScale=.91f),
+                AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(bounce()){it/7}+scaleIn(animationSpec=bounce(),initialScale=.91f,transformOrigin=TransformOrigin(.65f,.8f)),
                     exit=fadeOut(tween(150))+slideOutVertically(tween(200)){it/8}) {
                     val last=remember { mutableStateOf(note) }
                     if(note!=null) SideEffect {last.value=note}
@@ -142,7 +142,8 @@ val tabs = listOf("Notes","Books","Search","Menu")
                 ExtendedFloatingActionButton(onClick={create(Note(folder=folder))},icon={Icon(icons.Add,null)},
                     text={Text("New note",fontWeight=FontWeight.ExtraBold,fontSize=17.sp)},shape=RoundedCornerShape(24.dp,6.dp,6.dp,24.dp))
                 FloatingActionButton(onClick={dialog="Create"},shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp)) {
-                    Icon(icons.ExpandMore,"Templates")
+                    val angle by animateFloatAsState(if(dialog=="Create")180f else 0f,bounce(),label="Template arrow")
+                    Icon(icons.ExpandMore,"Templates",Modifier.graphicsLayer { rotationZ=angle })
                 }
             }
         }
@@ -150,13 +151,14 @@ val tabs = listOf("Notes","Books","Search","Menu")
         Column(Modifier.padding(inset)) {
             Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(selected.isNotEmpty() || folder!="" || area!="") Action(icons.Close,"Close"){go(0)}
-                else {
+                else if(tab==0) {
                     Glyph("bulb",38.dp,if(db.mono) MaterialTheme.colorScheme.primary else Color(0xffffcb38))
                     Spacer(Modifier.width(9.dp))
                 }
                 val heading=when {
                     selected.isNotEmpty()->"${selected.size} selected"
                     tab==0 -> area.ifEmpty { folder.ifEmpty { "flux notes" } }
+                    tab==1 -> "Notebooks"
                     else -> tabs[tab]
                 }
                 AnimatedContent(targetState=heading,modifier=Modifier.weight(1f),label="Section title",

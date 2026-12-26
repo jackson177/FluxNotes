@@ -29,6 +29,7 @@ import kotlin.math.*
 
 @Composable fun Avatar(app:Main,click:()->Unit) {
     val photo=remember(app.portrait) { runCatching {
+        require(app.portrait.isNotEmpty())
         val bytes=android.util.Base64.decode(app.portrait,0)
         android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?.asImageBitmap()
     }.getOrNull() }
