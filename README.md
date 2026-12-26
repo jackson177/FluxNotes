@@ -23,6 +23,14 @@
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
 
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#backups-imports-and-privacy">Privacy</a> ·
+  <a href="#build-from-source">Build</a>
+</p>
+
 > [!NOTE]
 > **Latest stable release: 2.1.1.** The default branch contains ongoing work for the next release, so its features and version numbers may differ from the stable APK.
 
@@ -46,6 +54,13 @@
       <sub>Focus mode, find and replace, tags, reading size and version history.</sub>
     </td>
   </tr>
+</table>
+
+<details>
+<summary><strong>See 6 more screenshots</strong></summary>
+<br>
+
+<table>
   <tr>
     <td align="center" valign="top" width="33%">
       <img src="docs/screenshots/style.png" width="250" alt="Color and paper screen in Flux Notes"><br>
@@ -82,17 +97,28 @@
   </tr>
 </table>
 
-## A notebook that feels personal
+</details>
 
-Flux Notes combines a calm writing space with expressive visual details. Choose from 18 illustrated covers, customize paper and color, pin important notes, and switch between a compact grid and a list.
+## Features
 
-- **Notes and checklists** — capture ideas, plans and tasks.
-- **Voice recordings** — record thoughts directly inside a note.
-- **Notebooks and tags** — keep related work together and make it searchable.
-- **Pinned notes** — swipe through favorites from the home screen.
-- **Personalization** — illustrated covers, color palettes, paper styles, profile photo and layout options.
-- **Focus mode** — hide editor controls when you want room to write.
-- **History** — undo during an editing session and restore up to five saved versions.
+<table>
+  <tr>
+    <td width="50%" valign="top"><strong>📝 Notes and checklists</strong><br>Capture ideas, plans and tasks.</td>
+    <td width="50%" valign="top"><strong>🎙️ Voice recordings</strong><br>Record thoughts directly inside a note.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>📚 Notebooks and tags</strong><br>Keep related work together and searchable.</td>
+    <td width="50%" valign="top"><strong>📌 Pinned notes</strong><br>Swipe through pinned notes on the home screen.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>🎨 Personalization</strong><br>18 covers, color palettes, paper styles, profile photo and layouts.</td>
+    <td width="50%" valign="top"><strong>🎯 Focus mode</strong><br>Hide editor controls when you want room to write.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><strong>🕘 History</strong><br>Undo while editing and restore up to five saved versions.</td>
+    <td width="50%" valign="top"><strong>🔒 Offline-first</strong><br>No account or network needed for note-taking.</td>
+  </tr>
+</table>
 
 ## Install
 
@@ -142,6 +168,9 @@ The first Keep label becomes the notebook; other labels remain searchable. Impor
 
 ## Changelog
 
+<details>
+<summary>Version history</summary>
+
 | Version | Highlights |
 | --- | --- |
 | **2.1.1** | Native Jetpack Compose release; compact scrolling create control, smoother editor transitions, profile-ring polish and restored notebook features. |
@@ -152,6 +181,8 @@ The first Keep label becomes the notebook; other labels remain searchable. Impor
 | **1.3** | Swipeable pinned cards and page indicators. |
 | **1.2** | Focus mode, search filters, tags, find and replace, and version history. |
 | **1.1** | Voice notes, Google Keep import, recording backups and profile customization. |
+
+</details>
 
 ## Build from source
 
