@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,7 +33,7 @@ val panel = Color(0xff292b2e)
 val rounded = RoundedCornerShape(26.dp)
 val icons = Icons.Rounded
 val tabs = listOf("Notes","Books","Search","Menu")
-val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
+val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
 
 @Composable fun Action(icon:ImageVector,name:String,click:()->Unit) {
     IconButton(onClick=click) { Icon(icon,name) }
@@ -77,7 +78,11 @@ val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
             var editing by rememberSaveable { mutableStateOf(start) }
             val note=db.notes.find { it.id==editing }
             Box(Modifier.fillMaxSize().background(ink).safeDrawingPadding()) {
-                Home(app) { editing=it }
+                // Do not sort the entire library behind every keystroke.
+                val screens=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+                if(note==null) screens.SaveableStateProvider("tabs") {
+                    Home(app) { editing=it }
+                }
                 AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(tween(310)){it/6},
                     exit=fadeOut(tween(150))+slideOutVertically(tween(200)){it/8}) {
                     val last=remember { mutableStateOf(note) }
@@ -106,16 +111,18 @@ val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
     var dialog by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<String>()) }
     val tab=pager.currentPage
+    val keyboard=LocalFocusManager.current
     fun go(i:Int) {
+        keyboard.clearFocus()
         if(db.haptics) app.window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
         folder="";area="";selected=emptySet();filter=0
         scope.launch { pager.animateScrollToPage(i,animationSpec=tween(340,easing=FastOutSlowInEasing)) }
     }
-    LaunchedEffect(pager.settledPage) { selected=emptySet(); if(pager.settledPage!=0){area="";folder=""} }
+    LaunchedEffect(pager.settledPage) { keyboard.clearFocus();selected=emptySet(); if(pager.settledPage!=0){area="";folder=""} }
     BackHandler(tab!=0 || folder!="" || area!="" || selected.isNotEmpty() || filter!=0) {
         if(selected.isNotEmpty()) selected=emptySet() else go(0)
     }
-    fun create(n:Note) { app.putNote(n);open(n.id) }
+    fun create(n:Note) { app.newDraft=n.id;app.putNote(n);open(n.id) }
     fun batch(transform:(Note)->Note) {
         app.change(db.copy(notes=db.notes.map { if(it.id in selected) transform(it).copy(demo=false) else it }))
         selected=emptySet()
@@ -126,7 +133,9 @@ val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
         Box(Modifier.fillMaxWidth().background(panel).padding(vertical=8.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val slot=maxWidth/4
-                Box(Modifier.offset(x=slot*(progress+.5f)-32.dp).size(64.dp,32.dp)
+                val stretch=sin(PI*(progress-progress.toInt())).toFloat()
+                val pill=64.dp+stretch*12f
+                Box(Modifier.offset(x=slot*(progress+.5f)-pill/2).size(pill,32.dp)
                     .clip(CircleShape).background(MaterialTheme.colorScheme.primary))
             }
             Row {
@@ -144,31 +153,45 @@ val glyphs = listOf(icons.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
             }
         }
     },floatingActionButton={
-        if(tab==0 && area=="" && selected.isEmpty()) {
-            ExtendedFloatingActionButton(onClick={dialog="Create"},icon={Icon(icons.Add,null)},text={Text("New note")})
+        AnimatedVisibility(visible=tab==0 && area=="" && selected.isEmpty(),
+            enter=fadeIn()+scaleIn(initialScale=.84f),exit=fadeOut()+scaleOut(targetScale=.84f)) {
+            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                ExtendedFloatingActionButton(onClick={create(Note(folder=folder))},icon={Icon(icons.Add,null)},
+                    text={Text("New note")},shape=RoundedCornerShape(24.dp,6.dp,6.dp,24.dp))
+                FloatingActionButton(onClick={dialog="Create"},shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp)) {
+                    Icon(icons.ExpandMore,"Templates")
+                }
+            }
         }
     }) { inset ->
         Column(Modifier.padding(inset)) {
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(selected.isNotEmpty() || folder!="" || area!="") Action(icons.Close,"Close"){go(0)}
                 else Icon(icons.Lightbulb,null,Modifier.padding(8.dp),tint=if(db.mono) MaterialTheme.colorScheme.primary else Color(0xffffcb38))
-                Text(when {
+                val heading=when {
                     selected.isNotEmpty()->"${selected.size} selected"
                     tab==0 -> area.ifEmpty { folder.ifEmpty { "flux notes" } }
                     else -> tabs[tab]
-                },Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold,fontSize=26.sp)
+                }
+                AnimatedContent(targetState=heading,modifier=Modifier.weight(1f),label="Section title",
+                    transitionSpec={
+                        (fadeIn(tween(190,70))+slideInVertically(tween(260)){it/3}) togetherWith
+                            (fadeOut(tween(120))+slideOutVertically(tween(140)){-it/3})
+                    }) { title->
+                        Text(title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold,fontSize=26.sp)
+                    }
                 if(selected.isNotEmpty()) Action(icons.MoreVert,"Actions"){dialog="Selection"}
                 else {
                     if(tab==0||tab==2) {
-                        Action(if(db.list) icons.GridView else icons.ViewList,"Change layout"){app.change(db.copy(list=!db.list))}
-                        Action(icons.Sort,"Sort"){dialog="Sort"}
+                        Action(if(db.list) icons.GridView else Icons.AutoMirrored.Rounded.ViewList,"Change layout"){app.change(db.copy(list=!db.list))}
+                        Action(Icons.AutoMirrored.Rounded.Sort,"Sort"){dialog="Sort"}
                     }
                     Avatar(app){dialog="Profile"}
                 }
             }
             HorizontalPager(state=pager,modifier=Modifier.fillMaxSize(),verticalAlignment=Alignment.Top) { page ->
-                val strength=1f-abs(pager.getOffsetDistanceInPages(page)).coerceIn(0f,1f)
                 Box(Modifier.fillMaxSize().graphicsLayer {
+                    val strength=1f-abs(pager.getOffsetDistanceInPages(page)).coerceIn(0f,1f)
                     alpha=.45f+.55f*strength
                     scaleX=.96f+.04f*strength;scaleY=scaleX
                 }) {

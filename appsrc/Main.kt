@@ -11,6 +11,7 @@ class Main : Device() {
     @Volatile private var latest=Library()
     var db by mutableStateOf(Library())
         private set
+    var newDraft:String?=null
     var recordingId by mutableStateOf("")
     var playingId by mutableStateOf("")
     var portrait by mutableStateOf("")
@@ -18,10 +19,12 @@ class Main : Device() {
     private val writer = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var save: java.util.concurrent.ScheduledFuture<*>? = null
     private val clock = java.util.concurrent.ScheduledThreadPoolExecutor(1).apply { removeOnCancelPolicy=true }
+    private var dirty=false
     private var loaded=false
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        enableEdgeToEdge()
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         portrait=store.getString("photo","").orEmpty()
         val raw=store.getString("notes",null)
         try {
@@ -39,11 +42,12 @@ class Main : Device() {
     }
     fun change(next: Library) {
         db=next
+        dirty=true
         latest=next
         persist(230)
     }
     private fun persist(delay: Long) {
-        if(!loaded) return
+        if(!loaded || !dirty) return
         save?.cancel(false)
         val snapshot=db
         save=clock.schedule({

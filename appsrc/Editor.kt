@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -69,6 +70,15 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
     }
     fun exit() {
         app.stopAudio()
+        val current=app.db.notes.find { it.id==n.id }
+        if(current!=null && initial.title.isEmpty() && initial.body.isEmpty() &&
+            current.title.isBlank() && current.body.isBlank() && current.clips.isEmpty() &&
+            current.versions.isEmpty() && current.cover<0 && !current.pin && !current.star &&
+            current.labels.isEmpty() && current.state=="" && current.keep.isEmpty() &&
+            current.time==initial.time && initial==current && current.id==app.newDraft) {
+            app.change(app.db.copy(notes=app.db.notes.filterNot { it.id==n.id }))
+        }
+        app.newDraft=null
         close()
     }
     BackHandler { if(focus)focus=false else exit() }
@@ -76,7 +86,7 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
         if(focus) TextButton({focus=false},Modifier.align(Alignment.End)){Text("Done")}
         else CompositionLocalProvider(LocalContentColor provides accent) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Action(icons.ArrowBack,"Back"){exit()}
+                Action(Icons.AutoMirrored.Rounded.ArrowBack,"Back"){exit()}
                 Spacer(Modifier.weight(1f))
                 IconButton({save(n.copy(pin=!n.pin))}){Icon(icons.PushPin,if(n.pin)"Unpin" else "Pin",tint=if(n.pin)accent else Color.Gray)}
                 Action(if(n.star)icons.Star else icons.StarBorder,"Favorite"){save(n.copy(star=!n.star))}
@@ -132,12 +142,12 @@ private fun Note.withTasks(rows:List<Pair<String,Boolean>>) =
         if(app.recordingId==n.id) Button({app.stopAudio()},Modifier.fillMaxWidth()){Text("Stop and save recording")}
         if(!focus) CompositionLocalProvider(LocalContentColor provides accent) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),verticalAlignment=Alignment.CenterVertically) {
-                IconButton({future.add(n);save(past.removeAt(past.lastIndex),false)},enabled=past.isNotEmpty()){Icon(icons.Undo,"Undo")}
-                IconButton({past.add(n);save(future.removeAt(future.lastIndex),false)},enabled=future.isNotEmpty()){Icon(icons.Redo,"Redo")}
+                IconButton({future.add(n);save(past.removeAt(past.lastIndex),false)},enabled=past.isNotEmpty()){Icon(Icons.AutoMirrored.Rounded.Undo,"Undo")}
+                IconButton({past.add(n);save(future.removeAt(future.lastIndex),false)},enabled=future.isNotEmpty()){Icon(Icons.AutoMirrored.Rounded.Redo,"Redo")}
                 Action(icons.Palette,"Covers and paper"){dialog="Style"}
                 Action(icons.Checklist,"Convert checklist"){save(n.copy(list=!n.list,done=emptyList()))}
                 Action(icons.Mic,"Record"){app.record(n.id)}
-                Action(icons.Label,"Tags"){dialog="Tags"}
+                Action(Icons.AutoMirrored.Rounded.Label,"Tags"){dialog="Tags"}
                 Text(if(n.list)"${n.done.count { it }}/${n.tasks().size}" else "${n.body.length} chars",fontSize=12.sp)
             }
         }

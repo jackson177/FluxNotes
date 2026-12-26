@@ -1,5 +1,4 @@
 package studio.flux.notes;
-import android.app.Activity;
 import android.content.*;
 import android.os.*;
 import androidx.activity.ComponentActivity;
@@ -7,7 +6,6 @@ import android.graphics.*;
 import android.media.*;
 import org.json.JSONArray;
 import java.util.zip.*;
-import android.view.HapticFeedbackConstants;
 import java.io.*;
 import org.json.JSONObject;
 

@@ -32,7 +32,7 @@ Tap the banner to change the design later. **Remove cover** keeps the color and 
 
 | What you want to do | How to do it |
 | --- | --- |
-| Start a list | Tap **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
+| Start a list | Tap the arrow next to **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
 | Record a thought | Choose **Voice note** or tap the microphone in an open note. Allow microphone access, then stop and save before leaving the app. |
 | Group notes | Create a notebook in **Books** and assign it in the editor. Long-press a card to start selecting notes. |
 | Find an unfinished task | In **Search**, combine the unfinished lists filter with a tag or search term. Filters also cover recordings and pinned notes. |
