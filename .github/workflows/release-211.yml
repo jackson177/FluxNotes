@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.repository == 'jackson177/FluxNotes' && github.event.before == 'bf23536e3309927bdedd280a262d3e7297271312'
+    if: github.repository == 'jackson177/FluxNotes' && github.event.before == '232e707db9b74bf59a6a421a1a288d24668a5cc7'
     runs-on: ubuntu-latest
     steps:
       - name: Verify the tested APK and publish v2.1.1
@@ -23,7 +23,7 @@ jobs:
           echo '14b247c5b342ab14baa2ef8046565f34f7cb2ca512be79b67ab6e79be3984541  build.zip' | sha256sum -c -
           unzip -j build.zip FluxNotes.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs FluxNotes.apk | grep -F 'Signer #1 certificate SHA-256 digest: 53f3c32626eeaff98dfbeaf4957d8fba1f4db0cc67c0912fd5c8e77df1d97b53'
+          "$BT/apksigner" verify --verbose --print-certs FluxNotes.apk | grep -F 'V3.0 Signer: certificate SHA-256 digest: 53f3c32626eeaff98dfbeaf4957d8fba1f4db0cc67c0912fd5c8e77df1d97b53'
           "$BT/aapt" dump badging FluxNotes.apk | grep -F "package: name='studio.flux.notes' versionCode='9' versionName='2.1.1'"
           printf '\n**APK SHA-256** `%s`\n' "$(sha256sum FluxNotes.apk | cut -d' ' -f1)" >> notes.md
           gh release create v2.1.1 FluxNotes.apk --target 'bf23536e3309927bdedd280a262d3e7297271312' --title 'Flux Notes 2.1.1' --notes-file notes.md --latest
