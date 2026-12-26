@@ -50,20 +50,20 @@ class ExpressiveTest {
         settle()
         ui.onNodeWithText("Books").performTouchInput { click() }
         settle()
-        preview("books")
         ui.onNodeWithText("New notebook").assertIsDisplayed()
         ui.onNodeWithText("Notes").performTouchInput { click() }
         settle()
-        ui.onNodeWithText("New note").performClick()
+        ui.onNodeWithText("New note",useUnmergedTree=true).performClick()
         settle()
         runCatching { preview("editor") }
         ui.onNodeWithContentDescription("Color and paper").performClick()
         settle()
-        ui.onNodeWithText("All 18").performClick()
+        ui.onNodeWithText("All 18",useUnmergedTree=true).performClick()
         settle()
         ui.onNodeWithText("Loop").performScrollTo().performClick()
         settle()
         ui.onNodeWithText("Ruled").performScrollTo().performClick()
+        settle()
         settle()
         runCatching { preview("style") }
         ui.runOnIdle {

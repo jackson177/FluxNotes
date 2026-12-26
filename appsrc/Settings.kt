@@ -54,6 +54,7 @@ import kotlin.math.*
         }
     }
 }
+private fun noteCount(n:Int)=if(n==1) "1 note" else "$n notes"
 @Composable fun Books(app:Main,open:(String)->Unit) {
     val db=app.db
     var target by remember { mutableStateOf("") }
@@ -63,7 +64,7 @@ import kotlin.math.*
         Button({target="";dialog="Name"}) {Text("New notebook")}
         db.books.forEach { name ->
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)){Setting(name,"${db.notes.count { it.folder==name && it.state=="" }} notes"){open(name)}}
+                Box(Modifier.weight(1f)){Setting(name,noteCount(db.notes.count { it.folder==name && it.state=="" })){open(name)}}
                 Action(icons.MoreVert,"Manage $name"){target=name;dialog="Manage"}
             }
         }
@@ -83,7 +84,7 @@ import kotlin.math.*
     var dialog by remember { mutableStateOf("") }
     val close={dialog=""}
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        for(area in listOf("Archive","Trash")) Setting(area,"${db.notes.count { it.state==area }} notes"){open(area)}
+        for(area in listOf("Archive","Trash")) Setting(area,noteCount(db.notes.count { it.state==area })){open(area)}
         Text("Appearance",Modifier.padding(8.dp))
         Setting("Profile & header",click=profile)
         Setting("Palette",themes[db.theme]){dialog="Theme"}
