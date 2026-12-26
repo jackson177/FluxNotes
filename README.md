@@ -9,11 +9,63 @@
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
 
-<p align="center">
-  <img src="docs/flux-notes.png" width="420" alt="Flux Notes legacy preview showing illustrated note covers and pinned notes">
-</p>
-
 > **Latest stable release: 2.1.1.** The default branch contains ongoing work for the next release; features and version numbers there may differ from the downloadable stable APK.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/home.png" width="250" alt="Home screen in Flux Notes"><br>
+      <strong>Home</strong><br>
+      <sub>Pinned notes in a swipeable shelf, with search and quick filters above your recent notes.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/editor.png" width="250" alt="Editor screen in Flux Notes"><br>
+      <strong>Editor</strong><br>
+      <sub>An illustrated cover, patterned paper and a floating toolbar for checklists, style, voice and sharing.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/writing-tools.png" width="250" alt="Writing tools screen in Flux Notes"><br>
+      <strong>Writing tools</strong><br>
+      <sub>Focus mode, find and replace, tags, reading size and version history.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/style.png" width="250" alt="Color and paper screen in Flux Notes"><br>
+      <strong>Color and paper</strong><br>
+      <sub>Pick a cover, a color and one of eight paper styles.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/covers.png" width="250" alt="18 covers screen in Flux Notes"><br>
+      <strong>18 covers</strong><br>
+      <sub>The full set of illustrated covers, from Petals to Loop.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/notebooks.png" width="250" alt="Notebooks screen in Flux Notes"><br>
+      <strong>Notebooks</strong><br>
+      <sub>Group related notes and see how many each notebook holds.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/search.png" width="250" alt="Search screen in Flux Notes"><br>
+      <strong>Search</strong><br>
+      <sub>Find notes by text, type, pinned, voice, unfinished tasks or tag.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/menu.png" width="250" alt="Menu screen in Flux Notes"><br>
+      <strong>Menu</strong><br>
+      <sub>Archive, trash, appearance settings and Google Keep import.</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/profile.png" width="250" alt="Profile and header screen in Flux Notes"><br>
+      <strong>Profile and header</strong><br>
+      <sub>Set a profile picture and switch the themed bulb on or off.</sub>
+    </td>
+  </tr>
+</table>
 
 ## A notebook that feels personal
 
