@@ -33,8 +33,12 @@ import kotlin.math.*
         val bytes=android.util.Base64.decode(app.portrait,0)
         android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size)?.asImageBitmap()
     }.getOrNull() }
-    Surface(onClick=click,shape=CircleShape,color=Color(0xff43464b),modifier=Modifier.size(43.dp).border(2.dp,muted,CircleShape)) {
-        if(photo!=null) Image(photo,"Profile") else Box(contentAlignment=Alignment.Center){Text("F",color=Color.White,fontWeight=FontWeight.Bold,fontSize=20.sp)}
+    val ring by animateColorAsState(MaterialTheme.colorScheme.primary,tween(200),label="Profile accent")
+    Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel="Profile",onClick=click)
+        .border(2.dp,ring,CircleShape).padding(4.dp).clip(CircleShape).background(Color(0xff43464b)),
+        contentAlignment=Alignment.Center) {
+        if(photo!=null) Image(photo,"Profile",Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+        else Text("F",color=Color.White,fontWeight=FontWeight.Bold,fontSize=20.sp)
     }
 }
 @Composable fun Profile(app:Main,close:()->Unit) {

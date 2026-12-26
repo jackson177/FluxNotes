@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -85,11 +86,23 @@ val tabs = listOf("Notes","Books","Search","Menu")
             Box(Modifier.fillMaxSize().background(ink)) {
                 // Do not sort the entire library behind every keystroke.
                 val screens=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-                if(note==null) screens.SaveableStateProvider("tabs") {
-                    Box(Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding().imePadding()) { Home(app) { editing=it } }
+                val scene=updateTransition(note!=null,label="Note scene")
+                val depth=scene.animateFloat(transitionSpec={ tween(265,easing=FastOutSlowInEasing) },
+                    label="Library depth") { if(it) 1f else 0f }
+                // Keep the library in place until the editor covers it completely.
+                if(!scene.currentState || !scene.targetState) screens.SaveableStateProvider("tabs") {
+                    Box(Modifier.fillMaxSize().graphicsLayer {
+                        scaleX=1f-.032f*depth.value
+                        scaleY=scaleX
+                        alpha=1f-.24f*depth.value
+                    }.statusBarsPadding().displayCutoutPadding().imePadding()) { Home(app) { editing=it } }
                 }
-                AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(bounce()){it/7}+scaleIn(animationSpec=bounce(),initialScale=.91f,transformOrigin=TransformOrigin(.65f,.8f)),
-                    exit=fadeOut(tween(150))+slideOutVertically(tween(200)){it/8}) {
+                val pivot=TransformOrigin(.5f,.67f)
+                scene.AnimatedVisibility(visible={it},
+                    enter=fadeIn(tween(160))+slideInVertically(tween(285,easing=FastOutSlowInEasing)){it/22}+
+                        scaleIn(tween(285,easing=FastOutSlowInEasing),.94f,pivot),
+                    exit=fadeOut(tween(165,55))+slideOutVertically(tween(225)){it/22}+
+                        scaleOut(tween(225),.94f,pivot)) {
                     val last=remember { mutableStateOf(note) }
                     if(note!=null) SideEffect {last.value=note}
                     val shown=note ?: last.value ?: return@AnimatedVisibility
@@ -116,6 +129,19 @@ val tabs = listOf("Notes","Books","Search","Menu")
     var dialog by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<String>()) }
     val tab=pager.currentPage
+    var compact by rememberSaveable(tab,filter,area,folder) { mutableStateOf(false) }
+    val scroll=remember(tab,filter,area,folder) {
+        object:NestedScrollConnection {
+            override fun onPreScroll(available:Offset,source:NestedScrollSource):Offset {
+                if(source==NestedScrollSource.UserInput && available.y>0f) compact=false
+                return Offset.Zero
+            }
+            override fun onPostScroll(consumed:Offset,available:Offset,source:NestedScrollSource):Offset {
+                if(source==NestedScrollSource.UserInput && consumed.y<0f) compact=true
+                return Offset.Zero
+            }
+        }
+    }
     val keyboard=LocalFocusManager.current
     fun go(i:Int) {
         keyboard.clearFocus()
@@ -139,11 +165,28 @@ val tabs = listOf("Notes","Books","Search","Menu")
         AnimatedVisibility(visible=tab==0 && area=="" && selected.isEmpty(),
             enter=fadeIn()+scaleIn(animationSpec=bounce(),initialScale=.84f),exit=fadeOut()+scaleOut(targetScale=.84f)) {
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                ExtendedFloatingActionButton(onClick={create(Note(folder=folder))},icon={Icon(icons.Add,null)},
-                    text={Text("New note",fontWeight=FontWeight.ExtraBold,fontSize=17.sp)},shape=RoundedCornerShape(24.dp,6.dp,6.dp,24.dp))
+                val inner by animateDpAsState(if(compact)18.dp else 6.dp,tween(190),label="Split corners")
+                val corner by animateDpAsState(if(compact)18.dp else 24.dp,tween(190),label="Create corners")
+                FloatingActionButton(onClick={create(Note(folder=folder))},
+                    shape=RoundedCornerShape(corner,inner,inner,corner)) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.size(56.dp),contentAlignment=Alignment.Center) {
+                            Icon(icons.Add,if(compact)"New note" else null)
+                        }
+                        androidx.compose.animation.AnimatedVisibility(visible=!compact,
+                            enter=expandHorizontally(tween(190),expandFrom=Alignment.Start)+fadeIn(tween(125,45)),
+                            exit=shrinkHorizontally(tween(180),shrinkTowards=Alignment.Start)+fadeOut(tween(95))) {
+                            Text("New note",Modifier.padding(end=18.dp),fontWeight=FontWeight.ExtraBold,fontSize=17.sp,maxLines=1)
+                        }
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(visible=!compact,
+                    enter=expandHorizontally(tween(190))+fadeIn(tween(140)),
+                    exit=shrinkHorizontally(tween(180))+fadeOut(tween(100))) {
                 FloatingActionButton(onClick={dialog="Create"},shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp)) {
                     val angle by animateFloatAsState(if(dialog=="Create")180f else 0f,bounce(),label="Template arrow")
                     Icon(icons.ExpandMore,"Templates",Modifier.graphicsLayer { rotationZ=angle })
+                }
                 }
             }
         }
@@ -178,7 +221,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
                 }
             }
             HorizontalPager(state=pager,modifier=Modifier.fillMaxSize(),verticalAlignment=Alignment.Top) { page ->
-                Box(Modifier.fillMaxSize().graphicsLayer {
+                Box(Modifier.fillMaxSize().then(if(page==0) Modifier.nestedScroll(scroll) else Modifier).graphicsLayer {
                     val strength=1f-abs(pager.getOffsetDistanceInPages(page)).coerceIn(0f,1f)
                     alpha=.45f+.55f*strength
                     scaleX=.96f+.04f*strength;scaleY=scaleX

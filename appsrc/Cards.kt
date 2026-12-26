@@ -236,8 +236,13 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
     val rest=if(pins.isEmpty())list else list.filterNot { it.pin }
     val grid=rememberLazyGridState()
     val columns=if(db.list)1 else if(LocalConfiguration.current.screenWidthDp>=680)3 else 2
-    LaunchedEffect(filter,quick,folder,area,query,tagFilter){if(grid.firstVisibleItemIndex>0)grid.animateScrollToItem(0)}
-    LazyVerticalGrid(GridCells.Fixed(columns),state=grid,
+    // Re-entering from the editor restores the saved grid position.
+    var ready by remember { mutableStateOf(false) }
+    LaunchedEffect(filter,quick,folder,area,query,tagFilter) {
+        if(ready && grid.canScrollBackward)grid.animateScrollToItem(0)
+        ready=true
+    }
+    LazyVerticalGrid(GridCells.Fixed(columns),state=grid,modifier=Modifier.testTag("grid-$page"),
         contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=104.dp),
         horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(if(db.list)3.dp else 7.dp)) {
         item(key="search",span={GridItemSpan(maxLineSpan)}) {

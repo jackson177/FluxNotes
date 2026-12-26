@@ -20,6 +20,21 @@ class ExpressiveTest {
         ui.waitForIdle()
     }
 
+    @Test fun compactCreateAndReturn() {
+        settle()
+        ui.onNodeWithTag("grid-0").performTouchInput { swipeUp() }
+        settle()
+        ui.onNodeWithContentDescription("New note").assertIsDisplayed().performClick()
+        settle()
+        ui.onNodeWithContentDescription("Back").performClick()
+        settle()
+        ui.onNodeWithContentDescription("New note").assertIsDisplayed()
+        ui.onNodeWithTag("grid-0").performTouchInput { swipeDown() }
+        settle()
+        ui.onNodeWithText("New note",useUnmergedTree=true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Templates").assertIsDisplayed()
+    }
+
     @Test fun switchTabsFilterAndCustomize() {
         settle()
         ui.onNodeWithText("Weekend plans").assertIsDisplayed()
