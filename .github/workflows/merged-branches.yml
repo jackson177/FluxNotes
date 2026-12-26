@@ -1,0 +1,18 @@
+name: Remove the two merged Compose branches
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/merged-branches.yml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'jackson177/FluxNotes' && github.event.before == '5e790e45e5ce17437433f1255e128a3ab420b19b'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git push --atomic \
+            --force-with-lease=refs/heads/compose/native-notes:88e405a1171f08d207402e277120c38b40ac56d2 \
+            --force-with-lease=refs/heads/compose/restore-expressive:6e8d910185c157e57ec857cd4144297151c4d9b9 \
+            origin :refs/heads/compose/native-notes :refs/heads/compose/restore-expressive
