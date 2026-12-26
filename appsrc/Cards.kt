@@ -207,7 +207,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
     }
 }
 @Composable fun NotesPage(app:Main,page:Int,folder:String,area:String,query:String,search:(String)->Unit,
-    sort:()->Unit,options:(Note)->Unit,filter:Int,choose:(Int)->Unit,selected:Set<String>,hold:(Note)->Unit,click:(Note)->Unit) {
+    searchActive:Boolean,sort:()->Unit,options:(Note)->Unit,filter:Int,choose:(Int)->Unit,selected:Set<String>,hold:(Note)->Unit,click:(Note)->Unit) {
     val db=app.db
     var quick by rememberSaveable { mutableIntStateOf(0) }
     var tagFilter by rememberSaveable { mutableStateOf("") }
@@ -250,7 +250,7 @@ private fun Note.caption()=folder.ifEmpty { "Notes" }+" · "+
                     Spacer(Modifier.width(12.dp))
                     if(page==2) {
                         val request=remember { androidx.compose.ui.focus.FocusRequester() }
-                        LaunchedEffect(Unit){request.requestFocus()}
+                        LaunchedEffect(searchActive){if(searchActive) request.requestFocus()}
                         androidx.compose.foundation.text.BasicTextField(query,search,Modifier.weight(1f).focusRequester(request),
                             singleLine=true,cursorBrush=SolidColor(Color.White),textStyle=LocalTextStyle.current.copy(color=Color.White,fontSize=16.sp),
                             decorationBox={inner-> Box {if(query=="")Text("Search notes",color=muted);inner()} })

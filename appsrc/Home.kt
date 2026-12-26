@@ -187,7 +187,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
                         1 -> Books(app) { go(0);folder=it }
                         3 -> Settings(app,{dialog="Profile"}) { go(0);area=it }
                         else -> NotesPage(app,page,if(page==0)folder else "",if(page==0)area else "",
-                            query,{query=it},{dialog="Sort"},{selected=setOf(it.id);dialog="Selection"},filter,{if(it<0) go(2) else filter=it},selected,{select(it)}) {
+                            query,{query=it},pager.settledPage==2 && !pager.isScrollInProgress,{dialog="Sort"},{selected=setOf(it.id);dialog="Selection"},filter,{if(it<0) go(2) else filter=it},selected,{select(it)}) {
                             if(selected.isNotEmpty() || it.state!="") select(it) else open(it.id)
                         }
                     }

@@ -36,7 +36,6 @@ class ExpressiveTest {
 
     @Test fun switchTabsFilterAndCustomize() {
         settle()
-        preview("home")
         ui.onNodeWithText("Weekend plans").assertIsDisplayed()
         ui.onNodeWithText("Weekend plans").performTouchInput { swipeLeft() }
         settle()
@@ -52,7 +51,6 @@ class ExpressiveTest {
         ui.onNodeWithText("Books").performTouchInput { click() }
         settle()
         preview("books")
-        println(ui.onRoot().printToString())
         ui.onNodeWithText("New notebook").assertIsDisplayed()
         ui.onNodeWithText("Notes").performTouchInput { click() }
         settle()
@@ -67,6 +65,7 @@ class ExpressiveTest {
         settle()
         ui.onNodeWithText("Ruled").performScrollTo().performClick()
         settle()
+        runCatching { preview("style") }
         ui.runOnIdle {
             check(ui.activity.db.notes.first().cover==17)
             check(ui.activity.db.notes.first().paper==3)
