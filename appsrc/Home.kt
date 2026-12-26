@@ -134,7 +134,7 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val slot=maxWidth/4
                 val stretch=sin(PI*(progress-progress.toInt())).toFloat()
-                val pill=64.dp+stretch*12f
+                val pill=64.dp+12.dp*stretch
                 Box(Modifier.offset(x=slot*(progress+.5f)-pill/2).size(pill,32.dp)
                     .clip(CircleShape).background(MaterialTheme.colorScheme.primary))
             }
