@@ -38,10 +38,11 @@ class ExpressiveTest {
         settle()
         fun bounds()=ui.onNodeWithTag("create-note").fetchSemanticsNode().boundsInRoot
         val full=bounds()
+        val group=ui.onNodeWithTag("create-group").fetchSemanticsNode().boundsInRoot
         ui.onNodeWithTag("grid-0").performTouchInput { swipeUp() }
         settle()
         val square=bounds()
-        check(square.width==square.height && square.right==full.right && square.bottom==full.bottom)
+        check(square.width==square.height && square.right==group.right && square.bottom==group.bottom) { "square=$square group=$group" }
         ui.onNodeWithContentDescription("New note").assertIsDisplayed().performClick()
         settle()
         ui.onNodeWithContentDescription("Back").performClick()

@@ -127,7 +127,7 @@ val tabs = listOf("Notes","Books","Search","Menu")
     val outer=(18f+6f*fraction).dp
     val inner=(18f-12f*fraction).dp
     val labelWidth=with(LocalDensity.current){ (92f*fontScale.coerceIn(1f,1.6f)).dp }
-    Box(Modifier.width(116.dp+labelWidth).height(56.dp),contentAlignment=Alignment.CenterEnd) {
+    Box(Modifier.width(116.dp+labelWidth).height(56.dp).testTag("create-group"),contentAlignment=Alignment.CenterEnd) {
         if(fraction>0f) {
             Surface(onClick=templates,enabled=!compact,shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp),
                 color=color,modifier=Modifier.size(56.dp).graphicsLayer { alpha=fraction }) {
