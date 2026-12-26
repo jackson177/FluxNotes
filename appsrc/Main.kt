@@ -25,6 +25,11 @@ class Main : Device() {
         super.onCreate(state)
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        if(android.os.Build.VERSION.SDK_INT>=29) {
+            window.isNavigationBarContrastEnforced=false
+            window.isStatusBarContrastEnforced=false
+        }
+        if(android.os.Build.VERSION.SDK_INT>=28) window.navigationBarDividerColor=android.graphics.Color.TRANSPARENT
         portrait=store.getString("photo","").orEmpty()
         val raw=store.getString("notes",null)
         try {

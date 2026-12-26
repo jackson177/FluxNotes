@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package studio.flux.notes
 
 import androidx.activity.compose.BackHandler
@@ -33,7 +33,7 @@ val panel = Color(0xff292b2e)
 val rounded = RoundedCornerShape(26.dp)
 val icons = Icons.Rounded
 val tabs = listOf("Notes","Books","Search","Menu")
-val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,icons.Search,icons.Menu)
+
 
 @Composable fun Action(icon:ImageVector,name:String,click:()->Unit) {
     IconButton(onClick=click) { Icon(icon,name) }
@@ -70,20 +70,25 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
         4 -> Color(0xffffc4ab)
         else -> Color(0xffc1cad6)
     }
-    val font=remember { FontFamily(Font("font.ttf",app.assets)) }
+    val font=remember {
+        FontFamily(listOf(500,600,700,800,900).map { weight->
+            Font("font.ttf",app.assets,weight=FontWeight(weight),
+                variationSettings=FontVariation.Settings(FontVariation.weight(weight)))
+        })
+    }
     val colors=darkColorScheme(primary=accent,secondaryContainer=accent,onSecondaryContainer=ink,
         background=ink,surface=panel,onPrimary=ink,primaryContainer=accent,onPrimaryContainer=ink)
-    MaterialTheme(colorScheme=colors) {
+    MaterialTheme(colorScheme=colors,typography=Typography(bodyLarge=androidx.compose.ui.text.TextStyle(fontFamily=font,fontWeight=FontWeight.Medium,fontSize=16.sp),labelLarge=androidx.compose.ui.text.TextStyle(fontFamily=font,fontWeight=FontWeight.Bold,fontSize=16.sp))) {
         CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(fontFamily=font)) {
             var editing by rememberSaveable { mutableStateOf(start) }
             val note=db.notes.find { it.id==editing }
-            Box(Modifier.fillMaxSize().background(ink).safeDrawingPadding()) {
+            Box(Modifier.fillMaxSize().background(ink)) {
                 // Do not sort the entire library behind every keystroke.
                 val screens=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                 if(note==null) screens.SaveableStateProvider("tabs") {
-                    Home(app) { editing=it }
+                    Box(Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding().imePadding()) { Home(app) { editing=it } }
                 }
-                AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(tween(310)){it/6},
+                AnimatedVisibility(note!=null,enter=fadeIn(tween(180))+slideInVertically(bounce()){it/7}+scaleIn(animationSpec=bounce(),initialScale=.91f),
                     exit=fadeOut(tween(150))+slideOutVertically(tween(200)){it/8}) {
                     val last=remember { mutableStateOf(note) }
                     if(note!=null) SideEffect {last.value=note}
@@ -116,7 +121,7 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
         keyboard.clearFocus()
         if(db.haptics) app.window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
         folder="";area="";selected=emptySet();filter=0
-        scope.launch { pager.animateScrollToPage(i,animationSpec=tween(340,easing=FastOutSlowInEasing)) }
+        scope.launch { pager.animateScrollToPage(i,animationSpec=spring(dampingRatio=.85f,stiffness=410f)) }
     }
     LaunchedEffect(pager.settledPage) { keyboard.clearFocus();selected=emptySet(); if(pager.settledPage!=0){area="";folder=""} }
     BackHandler(tab!=0 || folder!="" || area!="" || selected.isNotEmpty() || filter!=0) {
@@ -128,36 +133,14 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
         selected=emptySet()
     }
     fun select(n:Note) { selected=if(n.id in selected) selected-n.id else selected+n.id }
-    Scaffold(containerColor=ink,bottomBar={
-        val progress=pager.currentPage+pager.currentPageOffsetFraction
-        Box(Modifier.fillMaxWidth().background(panel).padding(vertical=8.dp)) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val slot=maxWidth/4
-                val stretch=sin(PI*(progress-progress.toInt())).toFloat()
-                val pill=64.dp+12.dp*stretch
-                Box(Modifier.offset(x=slot*(progress+.5f)-pill/2).size(pill,32.dp)
-                    .clip(CircleShape).background(MaterialTheme.colorScheme.primary))
-            }
-            Row {
-                tabs.forEachIndexed { i,t ->
-                    val amount=(1f-abs(progress-i)).coerceIn(0f,1f)
-                    Column(Modifier.weight(1f).clip(rounded).clickable { go(i) },
-                        horizontalAlignment=Alignment.CenterHorizontally) {
-                        Box(Modifier.height(32.dp),contentAlignment=Alignment.Center) {
-                            Icon(glyphs[i],null,Modifier.size((21+amount*3).dp),
-                                tint=androidx.compose.ui.graphics.lerp(Color.White,ink,amount))
-                        }
-                        Text(t,fontSize=13.sp,fontWeight=if(tab==i) FontWeight.Bold else FontWeight.Normal)
-                    }
-                }
-            }
-        }
+    Scaffold(containerColor=ink,contentWindowInsets=WindowInsets(0,0,0,0),bottomBar={
+        Navigation(pager,::go)
     },floatingActionButton={
         AnimatedVisibility(visible=tab==0 && area=="" && selected.isEmpty(),
-            enter=fadeIn()+scaleIn(initialScale=.84f),exit=fadeOut()+scaleOut(targetScale=.84f)) {
+            enter=fadeIn()+scaleIn(animationSpec=bounce(),initialScale=.84f),exit=fadeOut()+scaleOut(targetScale=.84f)) {
             Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 ExtendedFloatingActionButton(onClick={create(Note(folder=folder))},icon={Icon(icons.Add,null)},
-                    text={Text("New note")},shape=RoundedCornerShape(24.dp,6.dp,6.dp,24.dp))
+                    text={Text("New note",fontWeight=FontWeight.ExtraBold,fontSize=17.sp)},shape=RoundedCornerShape(24.dp,6.dp,6.dp,24.dp))
                 FloatingActionButton(onClick={dialog="Create"},shape=RoundedCornerShape(6.dp,24.dp,24.dp,6.dp)) {
                     Icon(icons.ExpandMore,"Templates")
                 }
@@ -165,9 +148,12 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
         }
     }) { inset ->
         Column(Modifier.padding(inset)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically) {
                 if(selected.isNotEmpty() || folder!="" || area!="") Action(icons.Close,"Close"){go(0)}
-                else Icon(icons.Lightbulb,null,Modifier.padding(8.dp),tint=if(db.mono) MaterialTheme.colorScheme.primary else Color(0xffffcb38))
+                else {
+                    Glyph("bulb",38.dp,if(db.mono) MaterialTheme.colorScheme.primary else Color(0xffffcb38))
+                    Spacer(Modifier.width(9.dp))
+                }
                 val heading=when {
                     selected.isNotEmpty()->"${selected.size} selected"
                     tab==0 -> area.ifEmpty { folder.ifEmpty { "flux notes" } }
@@ -178,13 +164,13 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
                         (fadeIn(tween(190,70))+slideInVertically(tween(260)){it/3}) togetherWith
                             (fadeOut(tween(120))+slideOutVertically(tween(140)){-it/3})
                     }) { title->
-                        Text(title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Bold,fontSize=26.sp)
+                        Text(title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Black,fontSize=29.sp,letterSpacing=(-1.15).sp)
                     }
                 if(selected.isNotEmpty()) Action(icons.MoreVert,"Actions"){dialog="Selection"}
                 else {
                     if(tab==0||tab==2) {
-                        Action(if(db.list) icons.GridView else Icons.AutoMirrored.Rounded.ViewList,"Change layout"){app.change(db.copy(list=!db.list))}
-                        Action(Icons.AutoMirrored.Rounded.Sort,"Sort"){dialog="Sort"}
+                        RoundTool(if(db.list)"grid" else "menu","Change layout",container,muted){app.change(db.copy(list=!db.list))}
+                        Spacer(Modifier.width(11.dp))
                     }
                     Avatar(app){dialog="Profile"}
                 }
@@ -199,7 +185,7 @@ val glyphs = listOf(Icons.AutoMirrored.Rounded.StickyNote2,icons.AutoStories,ico
                         1 -> Books(app) { go(0);folder=it }
                         3 -> Settings(app,{dialog="Profile"}) { go(0);area=it }
                         else -> NotesPage(app,page,if(page==0)folder else "",if(page==0)area else "",
-                            query,{query=it},filter,{if(it<0) go(2) else filter=it},selected,{select(it)}) {
+                            query,{query=it},{dialog="Sort"},{selected=setOf(it.id);dialog="Selection"},filter,{if(it<0) go(2) else filter=it},selected,{select(it)}) {
                             if(selected.isNotEmpty() || it.state!="") select(it) else open(it.id)
                         }
                     }
