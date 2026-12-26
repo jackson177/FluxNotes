@@ -1,22 +1,28 @@
 <h1 align="center">Flux Notes</h1>
 <p align="center">
-  An offline Android notebook for text, checklists and voice recordings.<br>
-  <strong>Android 8.0+</strong> · Current Android System WebView required
+  A native Jetpack Compose notebook for text, checklists and voice recordings.<br>
+  <strong>Android 8.0+</strong> · Offline · Flux Notes 2.0 development build
 </p>
 <p align="center">
-  <a href="https://github.com/jackson177/FluxNotes/releases/download/Main/FluxNotes.apk"><strong>Download Flux Notes 1.4.1 for Android</strong></a> ·
+  <a href="https://github.com/jackson177/FluxNotes/releases/download/Main/FluxNotes.apk"><strong>Previous APK · 1.4.1 (WebView)</strong></a> ·
   <a href="https://github.com/jackson177/FluxNotes/releases/latest">Latest release</a> ·
   <a href="https://github.com/jackson177/FluxNotes/issues">Report an issue</a>
 </p>
 <p align="center">
-  <img src="docs/flux-notes.png" width="420" alt="Flux Notes preview with a pinned weekend plan and illustrated covers for Ideas and Books">
+  <img src="docs/flux-notes.png" width="420" alt="Flux Notes 1.4.1 preview with a pinned weekend plan and illustrated covers for Ideas and Books">
 </p>
+
+## Try the Compose build
+
+Open [GitHub Actions](https://github.com/jackson177/FluxNotes/actions/workflows/build.yml), choose a successful **main** run for the Compose migration or later, and download the **FluxNotes** artifact while signed in. Extract the ZIP to find the APK. The poster above shows version 1.4.1. The native version redraws the covers and replaces the browser interface.
+
+**Before updating**, use **Menu → Export backup** and keep the ZIP private. The Compose build uses the same application ID, private preferences and M4A directory. Only an APK signed with the same key can update your installation in place. A preview signed with a temporary key is for a separate test device. Uninstalling clears local notes and recordings.
 
 ## Find a note by its cover
 
 Give your weekend plans a green flower and your ideas a bright star. Flux Notes keeps the same artwork in the editor, grid, list and pinned carousel. Its rounded cards and geometric covers take inspiration from Material 3 Expressive.
 
-1. Open a note and tap the palette, then **All 18**.
+1. Open a note and tap the palette to see all 18 covers.
 2. Choose a design. Tap a swatch to change the color without changing the paper.
 3. Pin the note and swipe through your favorites at the top of the home screen.
 
@@ -26,9 +32,9 @@ Tap the banner to change the design later. **Remove cover** keeps the color and 
 
 | What you want to do | How to do it |
 | --- | --- |
-| Start a list | Tap the arrow beside **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
+| Start a list | Tap the arrow next to **New note** and choose a template. Use one line per item. Switching note types clears checkmarks. |
 | Record a thought | Choose **Voice note** or tap the microphone in an open note. Allow microphone access, then stop and save before leaving the app. |
-| Group notes | Create a notebook in **Books** and assign it in the editor. Long-press a card to select multiple notes. |
+| Group notes | Create a notebook in **Books** and assign it in the editor. Long-press a card to start selecting notes. |
 | Find an unfinished task | In **Search**, combine the unfinished lists filter with a tag or search term. Filters also cover recordings and pinned notes. |
 | Write without distractions | Tap the editor sparkle and choose Focus mode. Tap **Done** or go back to show the controls again. |
 | Change the layout | Tap the header layout button to switch between list and grid. The app remembers your choice. |
@@ -58,6 +64,7 @@ The first label becomes the notebook. Other labels remain searchable. Imports ar
 
 | Version | Highlights |
 | --- | --- |
+| **2.0 (development)** | Native Compose screens, swipeable tabs, a sliding tab indicator and animated note rearrangement. |
 | **1.4.1** | Switch between grid and list without leaving the screen. The app saves the layout. |
 | **1.4** | Choose from 18 covers, recolor artwork and hide the banner in Focus mode. |
 | **1.3** | Swipe through illustrated pinned cards, tap the next preview or select a dot. |
@@ -67,36 +74,27 @@ The first label becomes the notebook. Other labels remain searchable. Imports ar
 <details>
 <summary><strong>Build from source</strong></summary>
 
-Flux Notes uses a Java activity, a local WebView, custom SVG artwork and the Outfit variable font.
+Install JDK 21, Gradle 8.9 and Android SDK platform 35. Point ANDROID_HOME at the SDK. From the project root run the following commands.
 
-For development, open the project in Android Studio with JDK 17, Gradle 8.9 and Android SDK platform 35. Run `gradle assembleDebug` or generate a signed APK with your own keystore. Android cannot update an installed APK in place with a differently signed build.
+```sh
+gradle testDebugUnitTest assembleDebug
+# Or run the same unsigned release build as CI
+bash build.sh
+```
 
-The alternative Linux build uses `build.sh`, JDK 21, Eclipse compiler 3.38.0 at `sdk/ecj.jar`, Android build tools 34.0.0 at `sdk/android-14`, and platform 35 at `sdk/android-35`. Supply `signing.p12` and a single-line password file named `pass` locally. Keep both out of version control.
+The Gradle project uses Kotlin, Jetpack Compose, Material 3 and a Java Android activity base for audio and file operations. The GitHub Actions workflow signs the release build with configured repository keys on main and uses a temporary key for previews.
 
 </details>
 
 <details>
-<summary><strong>Tests and motion preview</strong></summary>
+<summary><strong>Compatibility tests and device checks</strong></summary>
 
-Install Playwright for Python and set `executable_path` in `test.py` to your local Chromium executable. Run these commands from the project root.
-
-```sh
-python test.py
-python more.py
-python newtests.py
-python decktest.py
-python designs.py
-python layout_test.py
-```
-
-For archive fixtures, place the org.json JAR (tested with 20240303) at `sdk/json.jar`, create `out/` and run `python archive_test.py`. The preview script requires FFmpeg and renders browser frames with example notes, excluding system UI.
-
-Browser tests exercise fallback storage. Android integration still needs device testing, including keyboard and system bar behavior. Android 11 and later use transparent bars with inset backgrounds drawn by the activity. Earlier versions use direct bar colors.
+The JVM tests cover 1.4.1 JSON, revisions, duplicate imports, Keep checklists and recording IDs. Before distributing a build, test a same-key upgrade on a spare device with a backup. Verify that pinned covers, checkmarks, books and recordings survive restart and backup restore. Try switching tabs mid-swipe, editing with the keyboard visible, denying microphone access and rotating the device.
 
 </details>
 
 ## Appearance and credits
 
-Tap the profile circle for **Profile & header** to customize the photo and lightbulb. Android 12 and later sample the wallpaper accent at launch. Select **Flux silver** for the reference palette. Adaptive icon theming depends on your launcher.
+Tap the profile circle to change the picture or header bulb. Choose **Menu → Palette → Wallpaper** on Android 12 or later for a system accent.
 
-[Outfit font license](assets/OFL.txt) · The two bulb drawings and gradient were adapted from the `google_keep` artwork in Expressive Icons 32. Check redistribution permissions before reusing the artwork.
+[Outfit font license](assets/OFL.txt) · The original bulb artwork was adapted from Expressive Icons 32. Check redistribution permissions before reusing the artwork.

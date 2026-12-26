@@ -1,98 +1,37 @@
 package studio.flux.notes;
-import android.app.Activity;
 import android.content.*;
 import android.os.*;
-import android.webkit.*;
+import androidx.activity.ComponentActivity;
 import android.graphics.*;
 import android.media.*;
 import org.json.JSONArray;
 import java.util.zip.*;
-import android.view.HapticFeedbackConstants;
 import java.io.*;
 import org.json.JSONObject;
 
-public final class Main extends Activity {
- WebView view;
- android.widget.FrameLayout frame;
- android.view.View statusFill;
- int topColor=0xff1c1c1e,bottomColor=0xff25272a;
- android.animation.ValueAnimator tint;
- void paintBars(int top,int bottom){
-  topColor=top;bottomColor=bottom;
-  if(Build.VERSION.SDK_INT>=30){
-   frame.setBackgroundColor(bottom);statusFill.setBackgroundColor(top);
-  }else{
-   getWindow().setStatusBarColor(top);getWindow().setNavigationBarColor(bottom);
-  }
- }
- void installFrame(){
-  frame=new android.widget.FrameLayout(this);
-  statusFill=new android.view.View(this);
-  frame.addView(view,-1,-1);
-  frame.addView(statusFill,-1,0);
-  if(Build.VERSION.SDK_INT>=28)getWindow().setNavigationBarDividerColor(Color.TRANSPARENT);
-  if(Build.VERSION.SDK_INT>=30){
-   getWindow().setDecorFitsSystemWindows(false);
-   getWindow().setStatusBarColor(Color.TRANSPARENT);
-   getWindow().setStatusBarContrastEnforced(false);
-   frame.setOnApplyWindowInsetsListener((v,insets)->{
-    android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());
-    android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)view.getLayoutParams();
-    if(lp.topMargin!=safe.top||lp.bottomMargin!=safe.bottom||lp.leftMargin!=safe.left||lp.rightMargin!=safe.right){
-     lp.setMargins(safe.left,safe.top,safe.right,safe.bottom);view.setLayoutParams(lp);
-     statusFill.setLayoutParams(new android.widget.FrameLayout.LayoutParams(-1,safe.top));
-    }
-    return android.view.WindowInsets.CONSUMED;
-   });
-  }
-  paintBars(topColor,bottomColor);setContentView(frame);
- }
- void transitionBars(int a,int b){
-  if(tint!=null)tint.cancel();
-  int fromTop=topColor,fromBottom=bottomColor;
-  if(!android.animation.ValueAnimator.areAnimatorsEnabled()||(a==topColor&&b==bottomColor)){paintBars(a,b);return;}
-  tint=android.animation.ValueAnimator.ofFloat(0,1);tint.setDuration(295);
-  tint.setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f));
-  android.animation.ArgbEvaluator blend=new android.animation.ArgbEvaluator();
-  tint.addUpdateListener(v->{float t=(float)v.getAnimatedValue();paintBars((int)blend.evaluate(t,fromTop,a),(int)blend.evaluate(t,fromBottom,b));});
-  tint.start();
- }
+
+public abstract class Device extends ComponentActivity {
  SharedPreferences store;
- String incoming="";
+ abstract void audioChanged(String recordingOwner, String playingId);
+ abstract void savedClip(String noteId, String clipId);
+ abstract void photoChanged();
+ abstract void imported(String data, boolean keep);
+ void message(String msg){ runOnUiThread(()->android.widget.Toast.makeText(this,msg,android.widget.Toast.LENGTH_SHORT).show()); }
  protected void onCreate(Bundle b){
   super.onCreate(b);
   store=getSharedPreferences("library",0);
-  getWindow().setStatusBarColor(0xff1c1c1e);
-  getWindow().setNavigationBarColor(Color.TRANSPARENT);
-  if(Build.VERSION.SDK_INT>=29)getWindow().setNavigationBarContrastEnforced(false);
-  if(b==null && Intent.ACTION_SEND.equals(getIntent().getAction())){
-   String text=getIntent().getStringExtra(Intent.EXTRA_TEXT);
-   if(text!=null)incoming=text;
-  }
-  view=new WebView(this);
-  view.setBackgroundColor(0xff1c1c1e);
-  WebSettings s=view.getSettings();
-  s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setBlockNetworkLoads(true);
-  if(Build.VERSION.SDK_INT>=33)s.setAlgorithmicDarkeningAllowed(false);
-  view.setWebViewClient(new WebViewClient(){
-   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return true;}
-  });
-  view.addJavascriptInterface(new Bridge(),"Phone");
-  installFrame();view.requestFocus();view.loadUrl("file:///android_asset/index.html");
  }
- public void onBackPressed(){view.evaluateJavascript("window.backApp && backApp()",null);}
- void message(String msg){runOnUiThread(()->view.evaluateJavascript("toast("+JSONObject.quote(msg)+")",null));}
  MediaRecorder rec;
  MediaPlayer player;
  String playing="",waiting="",recording="",owner="";
  File clip(String s){return new File(getFilesDir(),s+".m4a");}
  boolean valid(String name){return name!=null&&name.matches("[a-f0-9]{32}");}
- void js(String s){runOnUiThread(()->{if(!isDestroyed())view.evaluateJavascript(s,null);});}
  public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
   super.onRequestPermissionsResult(code,permissions,results);
-  if(code==81&&results.length>0&&results[0]==0)startRecording();else message("Allow microphone access to record a voice note");
+  if(code!=81)return;
+  if(results.length>0&&results[0]==0)startRecording();else message("Allow microphone access to record a voice note");
  }
- void stopPlayer(){if(player!=null){player.release();player=null;playing="";js("playingNow('')");}}
+ void stopPlayer(){if(player!=null){player.release();player=null;playing="";audioChanged(owner, playing);}}
  void startRecording(){
   if(rec!=null||waiting.isEmpty())return;
   stopPlayer();owner=waiting;waiting="";recording=java.util.UUID.randomUUID().toString().replace("-","");
@@ -102,15 +41,15 @@ public final class Main extends Activity {
    rec.setAudioEncodingBitRate(96000);rec.setAudioSamplingRate(44100);
    rec.setOutputFile(clip(recording).getAbsolutePath());
    rec.setOnErrorListener((r,a,b)->{if(r==rec)endRecording();});
-   rec.prepare();rec.start();js("recordStarted("+JSONObject.quote(owner)+")");
-  }catch(Exception e){if(rec!=null)rec.release();rec=null;clip(recording).delete();message("Could not start microphone");}
+   rec.prepare();rec.start();audioChanged(owner, playing);
+  }catch(Exception e){if(rec!=null)rec.release();rec=null;owner="";clip(recording).delete();message("Could not start microphone");}
  }
  void endRecording(){
   if(rec==null)return;
   MediaRecorder r=rec;rec=null;
-  try{r.stop();js("recordEnded("+JSONObject.quote(owner)+","+JSONObject.quote(recording)+")");}
-  catch(Exception e){clip(recording).delete();js("recordEnded('','')");message("Recording too short or interrupted");}
-  finally{r.release();}
+  try{r.stop();savedClip(owner,recording);}
+  catch(Exception e){clip(recording).delete();message("Recording too short or interrupted");}
+  finally{r.release();owner="";audioChanged(owner,playing);}
  }
  protected void onPause(){endRecording();stopPlayer();super.onPause();}
  String readText(InputStream in,int limit)throws IOException{
@@ -137,7 +76,7 @@ public final class Main extends Activity {
   }catch(Exception ignored){}
   b=android.media.ThumbnailUtils.extractThumbnail(b,224,224);
   ByteArrayOutputStream buf=new ByteArrayOutputStream();b.compress(Bitmap.CompressFormat.JPEG,90,buf);
-  store.edit().putString("photo",android.util.Base64.encodeToString(buf.toByteArray(),2)).apply();js("finish()");
+  store.edit().putString("photo",android.util.Base64.encodeToString(buf.toByteArray(),2)).apply();runOnUiThread(this::photoChanged);
  }
  void readKeep(InputStream stream)throws Exception{
   BufferedInputStream in=new BufferedInputStream(stream);in.mark(4);boolean zip=in.read()==80&&in.read()==75;in.reset();
@@ -154,10 +93,10 @@ public final class Main extends Activity {
     }catch(Exception ex){skipped++;}
    }
   }
-  js("previewKeep("+JSONObject.quote(notes.toString())+","+skipped+")");
+  imported(notes.toString(),true);
  }
  void exportAll(OutputStream out)throws Exception{
-  String s=store.getString("notes","");JSONArray notes=new JSONObject(s).getJSONArray("notes");
+  String s=exportSnapshot;JSONArray notes=new JSONObject(s).getJSONArray("notes");
   try(ZipOutputStream z=new ZipOutputStream(out)){
    z.putNextEntry(new ZipEntry("notes.json"));z.write(s.getBytes("UTF-8"));z.closeEntry();
    java.util.HashSet<String> seen=new java.util.HashSet<>();
@@ -177,7 +116,7 @@ public final class Main extends Activity {
   if(!zip)s=readText(in,33554432);
   else try(ZipInputStream z=new ZipInputStream(in)){
    ZipEntry e=z.getNextEntry();if(e==null||!"notes.json".equals(e.getName()))throw new IOException();
-   s=readText(z,33554432);JSONArray notes=new JSONObject(s).getJSONArray("notes");
+   s=readText(z,33554432); Library.Companion.decode(s);JSONArray notes=new JSONObject(s).getJSONArray("notes");
    java.util.HashSet<String> allowed=new java.util.HashSet<>();
    for(int i=0;i<notes.length();i++){JSONArray v=notes.getJSONObject(i).optJSONArray("clips");if(v!=null)for(int j=0;j<v.length();j++)allowed.add(v.optString(j));}
    int left=1073741824;
@@ -190,27 +129,21 @@ public final class Main extends Activity {
     }finally{tmp.delete();}
    }
   }
-  js("restoreFile("+JSONObject.quote(s)+")");
+  imported(s,false);
  }
- public final class Bridge {
-  @JavascriptInterface public void bars(String top,String bottom){runOnUiThread(()->{
-   try{transitionBars(Color.parseColor(top),Color.parseColor(bottom));}catch(Exception ignored){}
-  });}
-  @JavascriptInterface public void pick(int code){runOnUiThread(()->{
+  public void pick(int code){runOnUiThread(()->{
    if(code!=3&&code!=4)return;
    try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(code==3?"image/*":"*/*"),code);}catch(Exception e){message("No file picker");}
   });}
-  @JavascriptInterface public String photo(){return store.getString("photo","");}
-  @JavascriptInterface public void clearPhoto(){store.edit().remove("photo").apply();}
-  @JavascriptInterface public void record(String note){runOnUiThread(()->{
+  public void record(String note){runOnUiThread(()->{
    if(rec!=null){endRecording();return;}
    if(!note.matches("[a-z0-9]+"))return;
    waiting=note;
    if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0)requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},81);
    else startRecording();
   });}
-  @JavascriptInterface public void stopAudio(){runOnUiThread(()->{endRecording();stopPlayer();});}
-  @JavascriptInterface public void play(String name){runOnUiThread(()->{
+  public void stopAudio(){runOnUiThread(()->{endRecording();stopPlayer();});}
+  public void play(String name){runOnUiThread(()->{
    if(!valid(name)||rec!=null)return;
    boolean same=name.equals(playing);
    stopPlayer();if(same)return;
@@ -218,27 +151,20 @@ public final class Main extends Activity {
     player=new MediaPlayer();player.setDataSource(clip(name).getAbsolutePath());
     player.setOnCompletionListener(p->stopPlayer());
     player.setOnErrorListener((p,a,b)->{stopPlayer();message("Audio unavailable");return true;});
-    player.prepare();player.start();playing=name;js("playingNow("+JSONObject.quote(name)+")");
+    player.prepare();player.start();playing=name;audioChanged(owner, playing);
    }catch(Exception e){stopPlayer();message("Recording unavailable");}
   });}
-  @JavascriptInterface public void discard(String name){if(valid(name))clip(name).delete();}
+  public void discard(String name){if(valid(name))clip(name).delete();}
 
-  @JavascriptInterface public String read(){return store.getString("notes","");}
-  @JavascriptInterface public String incoming(){String s=incoming;incoming="";return s;}
-  @JavascriptInterface public void save(String s){store.edit().putString("notes",s).apply();}
-  @JavascriptInterface public String accent(){return Build.VERSION.SDK_INT>=31?String.format("#%06x",getColor(android.R.color.system_accent1_200)&0xffffff):"";}
-  @JavascriptInterface public void tick(){runOnUiThread(()->view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK));}
-  @JavascriptInterface public void exit(){runOnUiThread(()->finish());}
-  @JavascriptInterface public void share(String text){runOnUiThread(()->{
+  public void share(String text){runOnUiThread(()->{
    try{startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),null));}catch(Exception e){message("Unable to share");}
   });}
-  @JavascriptInterface public void file(boolean write){runOnUiThread(()->{
+  volatile String exportSnapshot;
+ public void file(boolean write){runOnUiThread(()->{
    Intent i=new Intent(write?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(write?"application/zip":"*/*");
    if(write)i.putExtra(Intent.EXTRA_TITLE,"Flux Notes.zip");
    try{startActivityForResult(i,write?1:2);}catch(Exception e){message("File picker unavailable");}
-  });}
- }
- protected void onActivityResult(int code,int result,Intent data){
+  });} protected void onActivityResult(int code,int result,Intent data){
   super.onActivityResult(code,result,data);
   if(result!=RESULT_OK||data==null||data.getData()==null)return;
   if(!"content".equals(data.getData().getScheme()))return;
